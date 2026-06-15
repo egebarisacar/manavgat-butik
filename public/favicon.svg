@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <rect width="100" height="100" fill="#121110"/>
+  <!-- M harfi — Playfair/Italiana stilinde geometrik serif M -->
+  <!-- Sol dikey -->
+  <rect x="17" y="18" width="8" height="56" fill="#F6F4EF"/>
+  <!-- Sağ dikey -->
+  <rect x="75" y="18" width="8" height="56" fill="#F6F4EF"/>
+  <!-- Sol çapraz (M'nin sol kolu) -->
+  <polygon points="17,18 25,18 50,48 25,74 17,74 17,62 42,36 25,18" fill="#121110"/>
+  <polygon points="17,18 25,18 46,42 25,18" fill="#121110"/>
+  <!-- Sol çapraz çizgi -->
+  <polygon points="17,18 25,18 50,52 25,18" fill="#121110"/>
+  <!-- Klasik M şekli — paths ile -->
+  <path d="M17 18 L25 18 L50 50 L75 18 L83 18 L83 74 L75 74 L75 32 L50 62 L25 32 L25 74 L17 74 Z" fill="#F6F4EF"/>
+  <!-- Clay kural çizgisi -->
+  <rect x="20" y="82" width="60" height="2.5" fill="#A67C52"/>
+</svg>

@@ -1,0 +1,36 @@
+import type { MetadataRoute } from "next";
+import { routing } from "@/i18n/routing";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://manavgatbutik.com";
+const locales = routing.locales;
+
+// Pages available in all locales
+const pages: Array<{ path: string; priority: number; changeFrequency: "weekly" | "monthly" }> = [
+  { path: "", priority: 1.0, changeFrequency: "weekly" },
+  { path: "/hakkimizda", priority: 0.8, changeFrequency: "monthly" },
+];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const entries: MetadataRoute.Sitemap = [];
+
+  for (const page of pages) {
+    // Build alternates for this page across all locales
+    const alternates: Record<string, string> = {};
+    for (const locale of locales) {
+      alternates[locale] = `${siteUrl}/${locale}${page.path}`;
+    }
+    alternates["x-default"] = `${siteUrl}/tr${page.path}`;
+
+    for (const locale of locales) {
+      entries.push({
+        url: `${siteUrl}/${locale}${page.path}`,
+        lastModified: new Date(),
+        changeFrequency: page.changeFrequency,
+        priority: locale === "tr" ? page.priority : page.priority - 0.1,
+        alternates: { languages: alternates },
+      });
+    }
+  }
+
+  return entries;
+}

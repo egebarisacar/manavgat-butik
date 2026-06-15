@@ -1,0 +1,65 @@
+name: Deploy to GitHub Pages
+
+on:
+  repository_dispatch:
+    types: [content-updated] # Edge Function'ın tetiklediği olay (içerik değişince)
+  push:
+    branches: [main] # main'e push'ta da yeniden inşa et
+  workflow_dispatch: # elle tetikleme
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true # üst üste tetiklemelerde yalnız sonuncusu koşar
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      STATIC_EXPORT: "1"
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH }}
+      # Proje sayfasıysa (github.io/<repo>): NEXT_PUBLIC_BASE_PATH = "/<repo-adi>"
+      # Özel domain'de: NEXT_PUBLIC_BASE_PATH boş bırakılır
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # K1: admin + API rotaları statik export'ta çalışamaz; CI kopyasından çıkarılır.
+      # Yereldeki ./run.sh tam uygulamayı çalıştırmaya devam eder.
+      - name: Remove server-only routes for static build
+        run: rm -rf app/admin app/api
+
+      - name: Build (static export)
+        run: npm run build
+
+      # GitHub Pages için Jekyll işlemesini engelle
+      - name: Add .nojekyll
+        run: touch out/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

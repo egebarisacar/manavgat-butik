@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* ── Manavgat Butik Design Tokens ──────────────────────────────────────── */
+@theme {
+  /* Palette */
+  --color-bone: #f6f4ef;
+  --color-linen: #ece8df;
+  --color-sand: #d8d2c4;
+  --color-taupe: #9c8e78;
+  --color-clay: #a67c52;
+  --color-charcoal: #26231f;
+  --color-ink: #121110;
+  --color-rust: #8c3b2e;
+
+  /* Typography */
+  --font-display: var(--font-display-var), Georgia, serif;
+  --font-sans: var(--font-sans-var), system-ui, sans-serif;
+
+  /* Letter spacing */
+  --tracking-widest2: 0.25em;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bone);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Selection ───────────────────────────────────────────────────────────── */
+::selection {
+  background-color: var(--color-clay);
+  color: var(--color-bone);
+}
+
+/* ── Focus visible ───────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-clay);
+  outline-offset: 3px;
+}
+
+/* ── Map grayscale ───────────────────────────────────────────────────────── */
+.map-frame {
+  filter: grayscale(1) contrast(0.9);
+  opacity: 0.85;
+}
+
+/* ── No scrollbar ────────────────────────────────────────────────────────── */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

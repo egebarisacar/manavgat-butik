@@ -1,0 +1,97 @@
+{
+  "topbar": {
+    "text": "Curated Collections from the Heart of Manavgat"
+  },
+  "nav": {
+    "shop": "Collection",
+    "about": "About",
+    "story": "Who We Are",
+    "contact": "Contact",
+    "lang": "EN"
+  },
+  "gender": {
+    "all": "All",
+    "kadin": "Women",
+    "erkek": "Men",
+    "unisex": "Unisex"
+  },
+  "hero": {
+    "eyebrow": "NEW SEASON",
+    "title": "Summer Collection",
+    "sub": "Handcrafted, natural fabrics and original designs"
+  },
+  "shop": {
+    "cta": "Visit the Shop",
+    "title": "Collection",
+    "all": "All"
+  },
+  "product": {
+    "buy": "Buy Now",
+    "new": "NEW",
+    "noImage": "No Image"
+  },
+  "search": {
+    "placeholder": "Search",
+    "noResults": "No results found"
+  },
+  "filter": {
+    "clear": "Clear filters",
+    "price": "Price",
+    "priceMin": "Min",
+    "priceMax": "Max"
+  },
+  "whatsapp": {
+    "preset": "Hello, I would like to get information about your products.",
+    "title": "Manavgat Butik",
+    "reply": "We usually reply within a few hours",
+    "greeting": "Hello! How can we help you?",
+    "placeholder": "Type your message",
+    "send": "Send"
+  },
+  "meta": {
+    "home": {
+      "title": "Manavgat Boutique — Summer Collection",
+      "description": "Handcrafted natural fabrics and original designs selected from the heart of Manavgat. Dresses, accessories and summer collection."
+    },
+    "about": {
+      "title": "About — Manavgat Boutique",
+      "description": "Manavgat Boutique is a concept store bringing the unique atmosphere of the Mediterranean into clothing. Visit us."
+    }
+  },
+  "sort": {
+    "label": "Sort"
+  },
+  "collection": {
+    "count": "{count} pieces"
+  },
+  "editorial": {
+    "eyebrow": "MANAVGAT BOUTIQUE",
+    "title": "A Story in Every Piece",
+    "text": "Our collection, crafted by artisan hands from natural fabrics, carries the spirit of the sun and the sea.",
+    "cta": "Explore the Full Collection"
+  },
+  "footer": {
+    "cta": {
+      "title": "Visit Us in Manavgat",
+      "text": "Come to our shop and explore the collection in person."
+    },
+    "rights": "All rights reserved."
+  },
+  "about": {
+    "title": "About",
+    "eyebrow": "WHO WE ARE",
+    "intro": "Manavgat Boutique is a concept store bringing the unique atmosphere of the Mediterranean into clothing.",
+    "visit": "Visit Us",
+    "address": "Kumköy Mah., Manavgat / Antalya",
+    "legalNote": "Legal Information"
+  },
+  "legal": {
+    "title": "Legal Information",
+    "eyebrow": "LEGAL",
+    "kvkk": "Data Protection Notice",
+    "gizlilik": "Privacy & Cookie Policy",
+    "kullanim": "Terms of Use",
+    "satis": "Sales, Delivery & Returns",
+    "disclaimer": "These documents are for informational purposes only and do not constitute legal advice. Attorney review is required before publication."
+  }
+}

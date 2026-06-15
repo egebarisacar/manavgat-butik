@@ -1,0 +1,145 @@
+{
+  "topbar": {
+    "text": "Manavgat'ın Kalbinden Seçilmiş Koleksiyonlar"
+  },
+  "nav": {
+    "shop": "Koleksiyon",
+    "about": "Hakkımızda",
+    "story": "Biz Kimiz",
+    "contact": "İletişim",
+    "lang": "TR"
+  },
+  "gender": {
+    "all": "Tümü",
+    "kadin": "Kadın",
+    "erkek": "Erkek",
+    "unisex": "Unisex"
+  },
+  "hero": {
+    "eyebrow": "YENİ SEZON",
+    "title": "Yaz Koleksiyonu",
+    "sub": "El emeği, doğal kumaşlar ve özgün tasarımlar"
+  },
+  "shop": {
+    "cta": "Mağazaya Git",
+    "title": "Koleksiyon",
+    "all": "Tümü"
+  },
+  "product": {
+    "buy": "Satın Al",
+    "new": "YENİ",
+    "noImage": "Görsel Yok"
+  },
+  "search": {
+    "placeholder": "Ara",
+    "noResults": "Sonuç bulunamadı"
+  },
+  "filter": {
+    "clear": "Filtreleri Temizle",
+    "price": "Fiyat",
+    "priceMin": "Min",
+    "priceMax": "Maks"
+  },
+  "whatsapp": {
+    "preset": "Merhaba, ürünleriniz hakkında bilgi almak istiyorum.",
+    "title": "Manavgat Butik",
+    "reply": "Genellikle birkaç saat içinde yanıtlarız",
+    "greeting": "Merhaba! Size nasıl yardımcı olabiliriz?",
+    "placeholder": "Mesajınızı yazın",
+    "send": "Gönder"
+  },
+  "meta": {
+    "home": {
+      "title": "Manavgat Butik — Yaz Koleksiyonu",
+      "description": "Manavgat'ın kalbinden seçilmiş, el emeği doğal kumaşlar ve özgün tasarımlar. Elbise, aksesuar ve yazlık koleksiyon."
+    },
+    "about": {
+      "title": "Hakkımızda — Manavgat Butik",
+      "description": "Manavgat Butik, Akdeniz'in eşsiz atmosferini giyime taşıyan bir kavram mağazasıdır. Bizi tanıyın, mağazamızı ziyaret edin."
+    }
+  },
+  "sort": {
+    "label": "Sırala"
+  },
+  "collection": {
+    "count": "{count} parça"
+  },
+  "editorial": {
+    "eyebrow": "MANAVGAT BUTİK",
+    "title": "Her Parçada Bir Hikâye",
+    "text": "Zanaatkâr ellerin dokunduğu, doğal kumaşlardan üretilen koleksiyonumuz güneşin ve denizin ruhunu taşır.",
+    "cta": "Tüm Koleksiyonu Keşfet"
+  },
+  "footer": {
+    "cta": {
+      "title": "Manavgat'ta Bizi Ziyaret Edin",
+      "text": "Mağazamıza gelin, koleksiyonumuzu yakından inceleyin."
+    },
+    "rights": "Tüm hakları saklıdır."
+  },
+  "about": {
+    "title": "Hakkımızda",
+    "eyebrow": "BİZ KİMİZ",
+    "intro": "Manavgat Butik, Akdeniz'in eşsiz atmosferini giyime taşıyan bir kavram mağazasıdır.",
+    "visit": "Bizi Ziyaret Edin",
+    "address": "Kumköy Mah., Manavgat / Antalya",
+    "legalNote": "Yasal Bilgilendirme"
+  },
+  "legal": {
+    "title": "Yasal Bilgilendirme",
+    "eyebrow": "HUKUK",
+    "kvkk": "KVKK Aydınlatma Metni",
+    "gizlilik": "Gizlilik ve Çerez Politikası",
+    "kullanim": "Kullanım Koşulları",
+    "satis": "Satış, Teslimat ve İade",
+    "disclaimer": "Bu belgeler bilgilendirme amaçlıdır ve hukuki tavsiye niteliği taşımaz. Yayına almadan önce avukat kontrolü gereklidir."
+  },
+  "admin": {
+    "login": {
+      "title": "Giriş",
+      "email": "E-posta",
+      "password": "Şifre",
+      "submit": "Giriş Yap",
+      "error": "E-posta veya şifre hatalı"
+    },
+    "nav": {
+      "dashboard": "Özet",
+      "products": "Ürünler",
+      "categories": "Kategoriler",
+      "filters": "Filtreler",
+      "sort": "Sıralama",
+      "settings": "Ayarlar",
+      "users": "Kullanıcılar",
+      "logout": "Çıkış"
+    },
+    "product": {
+      "new": "Yeni Ürün",
+      "edit": "Ürünü Düzenle",
+      "save": "Kaydet",
+      "delete": "Sil",
+      "archive": "Arşivle",
+      "syncRetry": "Yeniden Senkronize Et",
+      "syncStatus": {
+        "pending": "Bekliyor",
+        "synced": "Senkronize",
+        "error": "Hata"
+      },
+      "fields": {
+        "slug": "Slug",
+        "name": "Ad",
+        "description": "Açıklama",
+        "price": "Fiyat (TRY)",
+        "stock": "Stok",
+        "category": "Kategori",
+        "status": "Durum",
+        "images": "Görseller",
+        "shopierUrl": "Shopier URL"
+      }
+    },
+    "status": {
+      "draft": "Taslak",
+      "active": "Yayında",
+      "archived": "Arşiv"
+    }
+  }
+}
