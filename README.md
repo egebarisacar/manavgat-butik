@@ -75,18 +75,19 @@ sh TEST.sh
 
 **API anahtarı nedir, nasıl kullanılır (kısaca):** API anahtarı, bir servisin "bu istek gerçekten senden geliyor" diye tanımasını sağlayan şifre benzeri bir koddur. Bu projede anahtarlar `.env.local` dosyasına yazılır (bu dosya git'e GİRMEZ, sadece senin bilgisayarında durur) veya Supabase tarafı için `supabase secrets set` komutuyla buluta tanımlanır. Adı `NEXT_PUBLIC_` ile başlayanlar tarayıcıya gider (yalnız zararsız olanlar); diğerleri yalnız sunucuda kalır. Bir anahtar yanlışlıkla paylaşılırsa ilgili servisin panelinden iptal edilip yenisi üretilir.
 
-| #   | Servis (hesap)                                                                                                | Ne için                                                          | Anahtar(lar) ve nereye                                                                                            | Nasıl alınır                                                                                                                                                            |
-| --- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Supabase** — [supabase.com](https://supabase.com) (ücretsiz)                                                | Veritabanı, giriş sistemi, görsel deposu — sitenin omurgası      | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` → `.env.local`           | Hesap aç → New Project → Project Settings > API sayfasındaki üç değeri kopyala. `service_role` en gizli olandır                                                         |
-| 2   | **Shopier** — [shopier.com](https://www.shopier.com) satıcı hesabı (ücretsiz)                                 | Ödeme/satış: her ürünün kendi Shopier linki "Satın Al" hedefidir | Anahtar GEREKMEZ — `shopier_url` (ürün) ve `shopier_store_url` (mağaza) Supabase'te elle girilir                  | Satıcı hesabı aç → ürünleri Shopier'de oluştur → ürün linkini kopyalayıp Supabase'e yaz (otomatik senkron + `SHOPIER_PAT` kaldırıldı)                                   |
-| 3   | **DeepL API Free** — [deepl.com/pro-api](https://www.deepl.com/pro-api) (ücretsiz, 500k karakter/ay)          | TR içeriğin EN/DE/RU/UK'ye otomatik çevirisi                     | `DEEPL_API_KEY` → `supabase secrets set`                                                                          | "Sign up for free" → API Free planı → hesap panelinden anahtarı kopyala (kredi kartı ister, ücret almaz)                                                                |
-| 4   | **Google Cloud** — [console.cloud.google.com](https://console.cloud.google.com) (ayda 500k karakter ücretsiz) | DeepL kotası dolarsa yedek çevirmen (opsiyonel ama önerilir)     | `GOOGLE_API_KEY` → `supabase secrets set`                                                                         | Proje aç → "Cloud Translation API"yi etkinleştir → APIs & Services > Credentials > Create API Key → anahtarı yalnız Translation API ile sınırla                         |
-| 5   | **GitHub** — [github.com](https://github.com) (ücretsiz; Student Pack ile Pro)                                | Kod deposu + otomatik build (Actions) + yayın (Pages)            | `GH_PAT` + `GH_REPO` → `supabase secrets set`; repo Secrets: Supabase URL/anon; Variable: `NEXT_PUBLIC_BASE_PATH` | Hesap var; repo push'la → Settings > Developer settings > Fine-grained token (yalnız bu repo, Contents: Read-Write) → Pages: Settings > Pages > Source = GitHub Actions |
-| 6   | **Umami Cloud** — [umami.is](https://umami.is) (ücretsiz, 1M olay/ay) — _Faz 5'te_                            | Çerezsiz ziyaretçi istatistikleri                                | `NEXT_PUBLIC_UMAMI_SRC` + `NEXT_PUBLIC_UMAMI_WEBSITE_ID` → `.env.local` + GitHub Variables                        | Hesap aç → Add Website → verilen script adresi ve Website ID'yi kopyala                                                                                                 |
-| 7   | **WhatsApp** — hesap/anahtar GEREKMEZ — _Faz 5'te_                                                            | Müşteri iletişim hattı (+90 551 276 02 07)                       | Yalnız numara, `store_settings`'te                                                                                | İsteğe bağlı: telefona WhatsApp Business uygulaması (katalog/hızlı yanıt özellikleri için)                                                                              |
-| 8   | Kendi ürettiğin sırlar                                                                                        | Çeviri tetikleyici el sıkışması                                  | `TRANSLATE_HOOK_SECRET` (+ Vault'ta aynı değer)                                                                   | Uzun rastgele dizi üret (örn. `openssl rand -hex 24`); şifre yöneticisinde sakla                                                                                        |
+| #   | Servis (hesap)                                                                                                | Ne için                                                          | Anahtar(lar) ve nereye                                                                                                                                                          | Nasıl alınır                                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Supabase** — [supabase.com](https://supabase.com) (ücretsiz)                                                | Veritabanı, giriş sistemi, görsel deposu — sitenin omurgası      | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` → `.env.local`                                                                         | Hesap aç → New Project → Project Settings > API sayfasındaki üç değeri kopyala. `service_role` en gizli olandır                                                         |
+| 2   | **Shopier** — [shopier.com](https://www.shopier.com) satıcı hesabı (ücretsiz)                                 | Ödeme/satış: her ürünün kendi Shopier linki "Satın Al" hedefidir | Anahtar GEREKMEZ — `shopier_url` (ürün) ve `shopier_store_url` (mağaza) Supabase'te elle girilir                                                                                | Satıcı hesabı aç → ürünleri Shopier'de oluştur → ürün linkini kopyalayıp Supabase'e yaz (otomatik senkron + `SHOPIER_PAT` kaldırıldı)                                   |
+| 3   | **DeepL API Free** — [deepl.com/pro-api](https://www.deepl.com/pro-api) (ücretsiz, 500k karakter/ay)          | TR içeriğin EN/DE/RU/UK'ye otomatik çevirisi                     | `DEEPL_API_KEY` → `supabase secrets set`                                                                                                                                        | "Sign up for free" → API Free planı → hesap panelinden anahtarı kopyala (kredi kartı ister, ücret almaz)                                                                |
+| 4   | **Google Cloud** — [console.cloud.google.com](https://console.cloud.google.com) (ayda 500k karakter ücretsiz) | DeepL kotası dolarsa yedek çevirmen (opsiyonel ama önerilir)     | `GOOGLE_API_KEY` → `supabase secrets set`                                                                                                                                       | Proje aç → "Cloud Translation API"yi etkinleştir → APIs & Services > Credentials > Create API Key → anahtarı yalnız Translation API ile sınırla                         |
+| 5   | **GitHub** — [github.com](https://github.com) (ücretsiz; Student Pack ile Pro)                                | Kod deposu + otomatik build (Actions) + yayın (Pages)            | `GH_PAT` + `GH_REPO` → `supabase secrets set`; repo Secrets: Supabase URL/anon; Variable: `NEXT_PUBLIC_BASE_PATH`                                                               | Hesap var; repo push'la → Settings > Developer settings > Fine-grained token (yalnız bu repo, Contents: Read-Write) → Pages: Settings > Pages > Source = GitHub Actions |
+| 6   | **Umami Cloud** — [umami.is](https://umami.is) (ücretsiz, 1M olay/ay) — _Faz 5'te_                            | Çerezsiz ziyaretçi istatistikleri                                | `NEXT_PUBLIC_UMAMI_SRC` + `NEXT_PUBLIC_UMAMI_WEBSITE_ID` → `.env.local` + GitHub Variables                                                                                      | Hesap aç → Add Website → verilen script adresi ve Website ID'yi kopyala                                                                                                 |
+| 7   | **WhatsApp** — hesap/anahtar GEREKMEZ — _Faz 5'te_                                                            | Müşteri iletişim hattı (+90 551 276 02 07)                       | Yalnız numara, `store_settings`'te                                                                                                                                              | İsteğe bağlı: telefona WhatsApp Business uygulaması (katalog/hızlı yanıt özellikleri için)                                                                              |
+| 8   | Kendi ürettiğin sırlar                                                                                        | Çeviri tetikleyici el sıkışması                                  | `TRANSLATE_HOOK_SECRET` (+ Vault'ta aynı değer)                                                                                                                                 | Uzun rastgele dizi üret (örn. `openssl rand -hex 24`); şifre yöneticisinde sakla                                                                                        |
+| 9   | **Vercel** — [vercel.com](https://vercel.com) (ücretsiz hobby plan)                                           | Studio PWA deployment (Faz 9)                                    | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL` → Vercel env vars; `GITHUB_PAT` + `GITHUB_REPO` + `STUDIO_URL` → `supabase secrets set` (trigger-rebuild Edge Fn) | Vercel hesabı aç → Studio repo'yu import et → Settings > Environment Variables → değerleri gir; Supabase tarafı aşağıdaki Studio Kurulumu bölümüne bak                  |
 
-**Durum özeti:** Önizleme (`./RUN_PREVIEW.sh`) HİÇBİRİNİ gerektirmez. Yerel gerçek site için 1 yeterli; Shopier senkronu için 2; otomatik çeviri için 3 (+4); canlı yayın için 5; istatistik için 6. Sırayla açman gereken minimum yol: 1 → 2 → 3 → 5.
+**Durum özeti:** Önizleme (`./RUN_PREVIEW.sh`) HİÇBİRİNİ gerektirmez. Yerel gerçek site için 1 yeterli; Shopier senkronu için 2; otomatik çeviri için 3 (+4); canlı yayın için 5; istatistik için 6; Studio içerik yönetimi için 9. Sırayla açman gereken minimum yol: 1 → 2 → 3 → 5 → 9.
 
 ---
 
@@ -139,19 +140,72 @@ Supabase Dashboard'da bir ürünün TR adını değiştirin → ~1 dk içinde `t
 
 ---
 
+## Butik Studio Kurulumu (Faz 9)
+
+Studio (`Butik_Studio/` repo), vitrin içeriğini ve temasını yöneten ayrı bir Vite+React PWA'dır. Vercel'de host edilir; iPhone'da "Ana Ekrana Ekle" → standalone çalışır. Vitrin repo salt-okunur olmaya devam eder — Studio hiçbir şeyi doğrudan yazMAZ, yalnız Supabase Auth+RLS+Storage üzerinden yazar.
+
+### Yerel geliştirme
+
+```bash
+cd Butik_Studio
+cp .env.example .env.local
+# .env.local:
+#   VITE_SUPABASE_URL=<Supabase proje URL>
+#   VITE_SUPABASE_ANON_KEY=<anon key>
+#   VITE_APP_URL=http://localhost:5173
+npm install
+npm run dev          # http://localhost:5173
+```
+
+### Vercel deploy (ilk kez)
+
+1. Studio repo'yu GitHub'a push'layın.
+2. Vercel'de "Add New > Project" → repo'yu import edin.
+3. Environment Variables'a girin: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL` (üretim Vercel URL'si).
+4. Deploy → Vercel'in verdiği URL'yi not alın (sonraki adımda `STUDIO_URL` olarak kullanılır).
+
+### trigger-rebuild Edge Function sırları
+
+Studio "Yayınla" sayfası, vitrin rebuild'ını tetiklemek için bu Supabase sırlarını kullanır:
+
+```bash
+# Supabase CLI ile (translate-content'ten farklı secret isimleri — ikisi de gerekli):
+supabase secrets set GITHUB_PAT=<fine-grained-pat>        # vitrin repo: Contents R/W
+supabase secrets set GITHUB_REPO=<kullanici/vitrin-repo>
+supabase secrets set STUDIO_URL=https://butik-studio.vercel.app  # CORS doğrulama
+
+# Migration'ları sırayla uygulayın (SQL Editor'de 0007 → 0012):
+# 0007_app_editors.sql  0008_editor_write.sql  0009_theme_tokens.sql
+# 0010_rebuild_log.sql  0011_audit_log.sql     0012_storage_policies.sql
+
+# Fonksiyonu deploy edin:
+supabase functions deploy trigger-rebuild
+```
+
+> `GITHUB_PAT`/`GITHUB_REPO` (trigger-rebuild) ile `GH_PAT`/`GH_REPO` (translate-content) aynı hesap ama farklı `Deno.env.get()` isimleri — her ikisini de set etmek gerekir.
+
+### Editör hesapları
+
+Supabase Dashboard > Authentication'da iki hesap oluşturun (sign up disabled olduğu için SQL veya Dashboard'dan elle) → her ikisinin `id`'sini `app_editors` tablosuna `INSERT` edin.
+
+---
+
 ## Mimari (özet)
 
 ```
 Vitrin (GitHub Pages) ← statik export build ← GitHub Actions (repository_dispatch)
-                                                        ↑
-Supabase Dashboard'da TR metin girilir → PostgreSQL trigger → pg_net → Edge Function
-                                                        → DeepL / Google Translate
-                                                        → jsonb güncelle (en/de/ru/uk)
+                              ↑ vitrin-rebuild         ↑ content-updated
+                       trigger-rebuild (Edge)    translate-content (Edge)
+                              ↑                         ↑
+                       Studio (Vercel PWA)       pg trigger (TR değişince)
+                       Auth+RLS is_editor()      pg_net → DeepL/Google
+                              ↓
+                       Supabase DB / Storage (yazma — yalnız editörler)
 
 Vitrin (yerelde ./run.sh) ← salt-okunur Next.js vitrin (anon Supabase okuma)
 ```
 
-> Admin/owner panel + API kaldırıldı (2026-06-15). İçerik yazma yalnız service_role (Supabase Dashboard / seed) ile; depo yalnız statik vitrin içerir.
+> Admin/owner panel + API kaldırıldı (2026-06-15). Vitrin depo salt-okunur statik vitrin; içerik yönetimi Faz 9 Studio (ayrı repo) ile.
 
 - `app/[locale]/` — vitrin (TR/EN/DE/RU/UK); `export const dynamic = 'force-static'`; filtre/arama/sıralama `CollectionClient.tsx`'te client-side
 - `supabase/migrations/` — `0001_init`, `0002_rls`, `0003_translation`, `0006_site_content`

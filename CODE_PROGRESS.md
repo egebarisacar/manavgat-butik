@@ -2,6 +2,36 @@
 
 ---
 
+## Faz 9 — 9K .md Senkronu (2026-06-16, BUILD oturumu)
+
+### Yapılan iş
+
+**Vitrin repo README.md:**
+
+- Yeni bölüm eklendi: "Butik Studio Kurulumu (Faz 9)" — yerel dev (`npm run dev`), Vercel deploy adımları, trigger-rebuild sırları (`supabase secrets set GITHUB_PAT/GITHUB_REPO/STUDIO_URL`), editör hesabı kurulumu, GITHUB_PAT vs GH_PAT farkı notu.
+- "Hesaplar ve API Anahtarları" tablosuna row 9 eklendi: Vercel (hobby plan) — `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL` → Vercel env; `GITHUB_PAT` + `GITHUB_REPO` + `STUDIO_URL` → supabase secrets set.
+- Mimari diyagramı güncellendi: Studio → trigger-rebuild → GitHub Actions akışı eklendi.
+- Durum özeti satırı güncellendi: Studio/Vercel için adım 9 eklendi.
+
+**CONTEXT.md:**
+
+- Son güncelleme satırı güncellendi (9K BUILD oturumu).
+- §5 Dosya Haritası: "Faz 9'da BU REPOYA eklenecek" → "eklendi (TAMAM)" olarak güncellendi.
+- §8 GÜNCEL DURUM: 0.4 nolu 9K tamamlama kaydı eklendi.
+- §9 Sıradaki İşler: 9K TAMAM işaretlendi; sırada 9B + 9J operasyonlar.
+
+### Kanıt
+
+- Editör test: README Studio bölümü + Mimari diyagramı gözle doğrulandı.
+- CONTEXT/CODE_PROGRESS hedefli edit'ler — büyük .md disiplini (script yok, append yok).
+
+### Sırada (kullanıcı operasyonları)
+
+- **9B:** Supabase DEV projesi → SQL Editor'de migration 0007-0012 sırayla çalıştır → product-images bucket → auth signup disabled → 2 editör hesabı → app_editors INSERT.
+- **9J:** Studio repo `git init` + GitHub push → Vercel import + env vars → `supabase functions deploy trigger-rebuild` → Mac'te login + CRUD testi → iPhone'da standalone test → PLAN Faz 9 kutularını kanıtla.
+
+---
+
 ## Faz 9 — 9I Güvenlik Sertleştirme (2026-06-16, BUILD oturumu)
 
 ### Yapılan iş
