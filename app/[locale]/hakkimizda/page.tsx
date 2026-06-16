@@ -4,6 +4,7 @@ import { getStoreSettings } from "@/lib/queries";
 import { ShoppingBag, MessageCircle } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { safeJsonLd } from "@/lib/json-ld";
 
 export const dynamic = "force-static";
 
@@ -70,7 +71,7 @@ export default async function AboutPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(storeJsonLd) }}
       />
 
       {/* Banner */}

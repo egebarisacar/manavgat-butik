@@ -10,6 +10,7 @@ import {
   getStoreSettings,
 } from "@/lib/queries";
 import { tContent } from "@/lib/i18n-content";
+import { safeJsonLd } from "@/lib/json-ld";
 import { CollectionClient } from "@/components/store/CollectionClient";
 import { routing } from "@/i18n/routing";
 
@@ -116,11 +117,11 @@ export default async function StorefrontPage({ params }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(storeJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
       />
 
       {/* Hero */}

@@ -9,12 +9,12 @@
 #   ./RUN_PREVIEW.sh --check   -> sunucu acmadan tsc + lint saglik kontrolu
 #   ./RUN_PREVIEW.sh --test    -> onizleme sunucusu acar, Playwright testlerini kosar, kapar
 #
-# Admin paneli: dogrudan /admin (login yok); ust banner ile owner/admin arasinda gecis.
+# Not: Admin/owner paneli kaldirildi (2026-06-15); onizleme yalniz statik vitrindir.
 #
 # KURAL: Projedeki her guncellemede bu script, run.sh, TEST_P.sh, TEST.sh ve README.md
 # birlikte guncellenir (PLAN.md Bolum 18). Locale eklentisinde proxy.ts matcher +
 # generateStaticParams + messages + fixtures da guncellenir.
-# Versiyon: V12 (Faz 6)
+# Versiyon: V13 (Faz 7)
 # ============================================================================
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -93,12 +93,14 @@ fi
 
 # ── Saglik kontrolu modu ─────────────────────────────────────────────────────
 if [ "$MODE" = "check" ]; then
-  say "Saglik kontrolu basliyor (tsc + eslint + prettier)..."
+  say "Saglik kontrolu basliyor (tsc + eslint + prettier + npm audit)..."
   $NPX_CMD tsc --noEmit && say "TypeScript: TEMIZ" || { say "TypeScript HATA — yukariya bakin"; exit 1; }
   # C1: next lint Next 16'da kaldirildi (K-7); eslint dogrudan kullanilir
   $NPX_CMD eslint . && say "ESLint: TEMIZ" || { say "ESLint UYARI/HATA — yukariya bakin"; exit 1; }
   # 6A.12: Prettier bicim kontrolu (duzeltmek icin: npm run format)
   $NPX_CMD prettier --check . && say "Prettier: TEMIZ" || { say "Prettier UYARI — 'npm run format' ile duzelt"; exit 1; }
+  # 7C.1: npm audit — uyari-only; transitive/false-positive build'i bloklamasin
+  $NPX_CMD npm audit --audit-level=high || say "npm audit: yuksek/kritik acik VAR — yukariya bak (build bloklanmaz)"
   say "Saglik kontrolu tamamlandi."
   exit 0
 fi
@@ -111,7 +113,6 @@ export NEXT_PUBLIC_SUPABASE_ANON_KEY="preview-anon-key"
 export NEXT_PUBLIC_SITE_URL="http://localhost:3100"
 
 say "Onizleme basliyor: http://localhost:3100/tr"
-say "Demo girisleri: owner/demo · admin/demo"
 say "Ornek verilerle gercek tasarim — Ctrl+C ile durdur"
 say ".env.local olusturulmadi / degistirilmedi; ./run.sh akisi aynen korunuyor."
 

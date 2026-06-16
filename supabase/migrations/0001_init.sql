@@ -1,29 +1,11 @@
 -- Manavgat Butik — 0001_init.sql
 
 -- Enums
-create type public.user_role as enum ('admin', 'owner');
+-- Not: admin/owner rol mekanizması kaldırıldı (2026-06-15) → user_role enum + profiles
+-- tablosu + handle_new_user trigger'ı çıkarıldı. İçerik yönetimi yalnız service_role
+-- (Supabase Dashboard / seed) ile yapılır; anon yalnız aktif içeriği okur (bkz. 0002_rls.sql).
 create type public.product_status as enum ('draft', 'active', 'archived');
 create type public.sync_status as enum ('pending', 'synced', 'error');
-
--- Profiles (auth.users mirror + role)
-create table public.profiles (
-  id         uuid primary key references auth.users(id) on delete cascade,
-  email      text not null,
-  full_name  text,
-  role       public.user_role,
-  created_at timestamptz not null default now()
-);
-
-create or replace function public.handle_new_user()
-returns trigger language plpgsql security definer set search_path = public as $$
-begin
-  insert into public.profiles (id, email) values (new.id, new.email);
-  return new;
-end $$;
-
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
 
 -- Categories
 create table public.categories (

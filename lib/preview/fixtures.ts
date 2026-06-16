@@ -590,6 +590,27 @@ export const siteContent: Record<
   },
 };
 
+// ── Tasarım token'ları — getThemeTokens() şekli (Faz 9D) ─────────────────────
+// Mevcut palet varsayılanları; Studio değiştirinceye kadar geçerli.
+export const theme = {
+  colors: {
+    bone: "#F6F4EF",
+    linen: "#ECE8DF",
+    sand: "#D8D2C4",
+    taupe: "#9C8E78",
+    clay: "#A67C52",
+    charcoal: "#26231F",
+    ink: "#121110",
+    rust: "#8C3B2E",
+  },
+  fonts: {
+    display: "Playfair Display",
+    sans: "Montserrat",
+  },
+  spacing: {} as Record<string, string>,
+  radius: {} as Record<string, string>,
+} as const;
+
 // ── Tek export nesnesi ────────────────────────────────────────────────────────
 export const PREVIEW = {
   products,
@@ -598,4 +619,5 @@ export const PREVIEW = {
   sortOptions,
   storeSettings,
   siteContent,
+  theme,
 };

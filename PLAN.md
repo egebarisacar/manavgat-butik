@@ -22,7 +22,12 @@
 - [x] Faz 5.6 — DİL 404 + PORT ÇAKIŞMASI (Bölüm 51) — K-4 (`locale={locale}`) ve K-5 (kill_port) fix'leri ÇALIŞIYOR: kullanıcı logu sıfır 404 gösterdi + kullanıcı onayı (2026-06-11). NOT: A5 test kanıtı alınamadı — testin kendisi kusurlu çıktı (K-8/K-9), kapanışı Faz 5.7'de
 - [x] Faz 5.7 — DİL TAZELEME + TEST ONARIMI + LINT FIX (Bölüm 52) — kod adımları yapıldı (A2 tam navigasyon ÇALIŞIYOR: Language: EN kanıtı; --check artık eslint koşuyor); 3 kırmızı test ve lint bulguları kaldı → kanıtlı kapanış Faz 5.8'de
 - [x] Faz 5.8 — **SÖZLÜK ÇÖZÜMLEME FIX'İ + LOGIN KALDIRMA + TEK-KOMUT TEST SCRIPTLERİ (Bölüm 53):** K-12 → setRequestLocale + doğrudan JSON import; login tamamen kaldırıldı (preview: doğrudan /admin + rol toggle; gerçek: placeholder); TEST_P.sh + TEST.sh oluşturuldu; tsc sıfır, eslint sıfır. **KAPANDI 2026-06-14:** D5 karşılandı — `sh TEST_P.sh` → 12 passed (6.4s). (A4/A5 elle dil doğrulamaları açık kullanıcı adımı olarak kalır.)
-- [ ] Faz 6 — **KOD KALİTESİ + MARKA GÖRSELLERİ + CANLI KURULUM + PROXY TAŞIMASI (Bölüm 54-58):** 6A Prettier+plugin+Husky/lint-staged · 6B canvas-design favicon+OG+manifest (üretim 6B-entegrasyonu BLOKLAR) · 6C Supabase canlı kurulum (operasyon) · 6D Shopier doğrulama+MCP (PAT'e bağlı) · 6E middleware→proxy taşıması — **6A+6E kod tamamlandı 2026-06-14; 6B-PRE YAPILAMADI görsel eksik; 6C/6D operasyon oturumu bekliyor**
+- [ ] Faz 6 — **KOD KALİTESİ + MARKA GÖRSELLERİ + CANLI KURULUM + PROXY TAŞIMASI (Bölüm 54-58):** 6A Prettier+plugin+Husky/lint-staged · 6B canvas-design favicon+OG+manifest (üretim 6B-entegrasyonu BLOKLAR) · 6C Supabase canlı kurulum (operasyon) · 6D Shopier doğrulama+MCP (PAT'e bağlı) · 6E middleware→proxy taşıması — **6A+6E+6B kod tamamlandı (6A/6E 2026-06-14; 6B görseller geldi + entegrasyon yapıldı 2026-06-14/15: app/icon.png + app/apple-icon.png + manifest.ts + openGraph.images; robots/sitemap/manifest force-static); kalan 6B kanıtı: `./run.sh --export` `<head>` link doğrulaması (6C'de .env.local dolunca). 6C/6D operasyon oturumu bekliyor**
+- [ ] Faz 7 — **ARAÇLAR + GÜVENLİK TARAMASI (Bölüm 59-61):** 7A güvenlik plugin/komut (security-guidance Cowork'te YOK→CLI; `.claude/claude-security-guidance.md`) · 7B üç repo (code-review=engineering plugini, superpowers seçici vendor, gstack şimdilik kurulmaz) · 7C güvenlik CI (npm audit→run.sh, Dependabot, CodeQL, Semgrep, RLS/Supabase advisors) — **7A.5+7C repo-build TAMAMLANDI 2026-06-15; kalan: 7B (operasyon/kullanıcı) + 7C GitHub Actions kanıtı (push sonrası) + 7C.6/RLS (Faz 6C ile)**
+- [x] Faz 8 — **ADMIN/OWNER MEKANİZMASININ KOMPLE KALDIRILMASI (2026-06-15):** Kullanıcı iki personel üyeliğinden (Admin+Owner) vazgeçti. Panel UI + API + auth/rol + RLS staff katmanı silindi; salt-okunur statik vitrin + anon Supabase okuma kaldı; içerik yönetimi yalnız service_role (Dashboard/seed). Kanıt: `.next` temizliği sonrası tsc/eslint sıfır, messages-audit 4×57. Detay: CODE_PROGRESS en üst oturum. Düzenleme arayüzünün yerine ne geleceği AÇIK (kullanıcı kararı).
+- [ ] Faz 9 — **MANAVGAT BUTİK STUDIO (içerik+tasarım yönetim app'i; Bölüm 62-73):** Faz 8'in halefi — sitenin içine gömülü admin yerine AYRI, mobil-öncelikli app (iPhone + Mac). **Kararlar SABİT (2026-06-16): K-A=PWA (Vite+React, "Ana Ekrana Ekle"→standalone, ücretsiz/kalıcı, kamera yok), K-B=Tier1+2, K-C=Aile B (Supabase BaaS), K-D=dev+prod, K-E=ayrı repo, K-F=Vercel.** Alt fazlar 9A-9K. Sır yalnız Edge Function; tasarım yalnız whitelist token (serbest HTML/CSS/JS yok); yazma yalnız `is_editor()` + nesne-düzeyi RLS. **Planlandı 2026-06-16; İNŞA BUILDER tarafından.**
+
+> **SÜPERSEDED NOTU (2026-06-15, Faz 8):** Bu dosyadaki admin/owner/personel auth, RLS `staff_role()`, rol matrisi ve panel spec'leri **artık geçerli değildir** — özellikle Bölüm 4 (RLS staff yazma politikaları), 5 (Hesaplar ve Rol Matrisi), 6 (Shopier senkron akışı/tetikleme), 8 (Admin Panel), 13 (admin-bağlı güvenlik maddeleri) ve 16/27'nin admin kurulum adımları. Güncel mimari: salt-okunur statik vitrin + anon Supabase okuma; yazma yalnız `service_role`. Veri şeması (Bölüm 3, profiles/user_role HARİÇ), i18n, çeviri pipeline ve statik export kuralları geçerliliğini korur. Tek gerçek güncel durum: CONTEXT.md §6/§8/§9 + CODE_PROGRESS en üst oturum.
 
 Build kuralları (CLAUDE.md): yapılan her işlem `CODE_PROGRESS.md`'ye işlenir; bağlam özetleri `CONTEXT.md`'de tutulur; bu dosyadaki Bölüm 15 adımları tamamlandıkça işaretlenir.
 
@@ -1827,3 +1832,251 @@ Başlatma komutu (Shop Project Builder): **"PLAN.md'yi oku. Faz 5.8'i (Bölüm 5
 6. **6D** (gerçek PAT; smoke → adapter → ayrı oturumda MCP).
 
 Başlatma komutu (Shop Project Builder — yalnız 6A+6E+6B-entegrasyon): **"PLAN.md'yi ve .claude/skills/manavgat-butik-kurallari/SKILL.md'yi oku. AGENTS.md gereği Next 16 için önce node_modules/next/dist/docs/ ilgili rehberi oku. Faz 6'yı uygula: ÖNCE 6A (Bölüm 54) 6A.1–6A.13 birebir (eslint-plugin-prettier KULLANMA; eslint-config-prettier flat config sonuna; prettier baseline AYRI commit; Bölüm 18 senkronu: run.sh --check'e prettier --check + README). SONRA 6E (Bölüm 58): ÖNCE tanı (6E.1-6E.2, beş locale uk dahil) → proxy taşıması; matcher birebir. SONRA 6B-entegrasyon (Bölüm 55.2): BLOKLAYICI 6B.PRE — `ls` ile beş görsel + boyut; yoksa 6B'yi ATLA, 'YAPILAMADI — görsel girdisi eksik' yaz, 6A/6E'yi bitirip DUR; varsa 6B.3–6B.5. conda env manavgat-butik aktif, çıplak npx verme. KABUL: tsc/eslint/prettier sıfır + pre-commit hook git show kanıtı + sh TEST_P.sh 12 passed + STATIC_EXPORT export'ta icon/apple-touch-icon/og:image/manifest link'leri + RUN_PREVIEW baseline ile aynı. BİTİŞTE Bölüm 54/55/58 kutuları (kanıtla) + Faz Takibi + CODE_PROGRESS + CONTEXT 8/9 + run scriptleri/README senkronu. DÜRÜSTLÜK, DETAYLI PLAN, BUILDER KOMUTU kuralları bağlayıcı; sapma → CODE_PROGRESS."**
+
+---
+
+# FAZ 7 — ARAÇLAR + GÜVENLİK TARAMASI (planlandı 2026-06-15)
+
+> Kaynak: kullanıcının araç/güvenlik araştırması (planlama oturumu 2026-06-15). **Ortam gerçeği (doğrulandı):** Cowork'ün plugin marketplace'i `knowledge-work-plugins`'tir; içinde security-guidance / superpowers / gstack **YOK** (bunlar Claude Code CLI marketplace'lerinde). `engineering` plugininde `code-review` skill'i VAR. `/review` ve `/security-review` Claude Code CLI built-in komutlarıdır; Cowork slash-menüsünde görünmezler. Bu yüzden Faz 7 iki yol ayırır: **(A) Cowork-yerel** (CI + mevcut skill'ler) ve **(B) Claude Code CLI** (hook tabanlı plugin'ler). Kabul kutuları işaretsiz (DÜRÜSTLÜK).
+
+## 59. Modül 7A — Güvenlik İncelemesi: Plugin'ler ve Komutlar (kullanıcı sorusu: security-guidance + /review + /security-review görünmüyor)
+
+**Kök neden (tespit):** security-guidance, Edit/Write ve commit yaşam-döngüsü **hook**'larına dayanır; bu hook'lar Claude Code CLI harness'inde çalışır, Cowork'te kurulamaz. `/review` ve `/security-review` de CLI built-in'idir. Bu yüzden tam deneyim CLI'de; Cowork'te CI + mevcut skill'lerle eşdeğer kapsama kurulur.
+
+### 59.1 Karar — iki yol (kullanıcı seçer)
+
+- **7A.1** — Karar notu CODE_PROGRESS'e: Yol A (Cowork-yerel: CI taraması + `engineering:code-review` + bu sohbette manuel diff güvenlik incelemesi) ve/veya Yol B (Claude Code CLI'de security-guidance + /security-review). İkisi birlikte de kullanılabilir. Gerekçe: Cowork hook çalıştırmaz; CLI tam katmanı verir. Doğrulama: karar yazılı.
+
+### 59.2 Yol B — Claude Code CLI'de security-guidance (tam, hook tabanlı)
+
+- **7A.2** — Ön koşul: kullanıcı makinesinde Claude Code CLI ≥ v2.1.144 + `python3` PATH'te. Doğrulama: `claude --version`, `python3 --version`.
+- **7A.3** — Kurulum: repo kökünde terminalde `claude` → `/plugin install security-guidance@claude-plugins-official`. Gerekçe: resmi marketplace CLI'de varsayılan açık. Doğrulama: bir test Edit'inde pattern uyarısı; sahte `const x = "AKIA..."` benzeri satırda hardcoded-secret uyarısı.
+- **7A.4** — Model/maliyet ayarı (opsiyonel): `SECURITY_REVIEW_MODEL=claude-sonnet-4-6` (ucuz) veya Opus (yüksek isabet). Gerekçe: her tur/commit ekstra LLM çağrısı. Doğrulama: env set; log `~/.claude/security/log.txt`.
+
+### 59.3 Proje güvenlik politikası dosyası (HER İKİ YOLDA değerli — repo build işi)
+
+- **7A.5** — Dosya: `.claude/claude-security-guidance.md` (YENİ, committed). İçerik: projeye özgü değişmezler — (1) `SUPABASE_SERVICE_ROLE_KEY`/`SHOPIER_PAT` yalnız server/Edge/seed, client'ta asla; (2) tüm DB erişimi RLS arkasından, yazma `staff_role() in ('admin','owner')`, kullanıcı yönetimi yalnız admin; (3) sır asla koda/statik export çıktısına gömülmez (`NEXT_PUBLIC_*` dışında env client'a sızmaz); (4) Shopier callback ileride kullanılırsa imza/secret doğrulaması zorunlu; (5) tüm form girdileri zod'dan geçer. Gerekçe: security-guidance LLM review'i bu dosyayı prompt'una katar; ayrıca insan/AI için kanonik güvenlik rehberi. Doğrulama: dosya mevcut; sır içermez (kural: politikaya sır yazılmaz).
+
+### 59.4 Yol A — Cowork-yerel code review
+
+- **7A.6** — Cowork plugin sistemi → `engineering` (knowledge-work-plugins) plugin'ini kur (içinde `code-review` skill'i). Gerekçe: Cowork'te değişiklik incelemesi için yerel yol. Doğrulama: skill listesinde `engineering:code-review`.
+- **7A.7** — Manuel güvenlik turu kalıbı: yüksek-riskli diff'lerde bu sohbette "şu diff'i injection/secret/RLS/SSRF açısından incele" + gerekiyorsa doğrulama subagent'ı (CLAUDE.md kural 7). Doğrulama: inceleme çıktısı CODE_PROGRESS'e.
+
+### 59.5 Kabul Kriterleri (7A)
+
+- [x] Yol kararı (A/B/ikisi) CODE_PROGRESS'te. (2026-06-15: A+B; CLI kurulumu kullanıcı adımı)
+- [~] (Yol B) security-guidance CLI'de kurulu (2026-06-15, kullanıcı Mac, CLI v2.1.177, `/plugin install` + `/reload-plugins`); kalan: test Edit'inde pattern uyarısı gözlemi.
+- [x] `.claude/claude-security-guidance.md` repoda; beş madde mevcut; sır yok. (2026-06-15, 3053 B; secret-token taraması temiz)
+- [ ] (Yol A) `engineering:code-review` kullanılabilir. (bu oturumda kurulmadı)
+
+---
+
+## 60. Modül 7B — Üç Faydalı Repo (kullanıcı seçimi: code-review, gstack, superpowers)
+
+**Ortam gerçeği:** üçü de Claude Code CLI marketplace/skill'i; Cowork marketplace'inde yok. İki seçenek: CLI'de kurmak ya da seçili markdown skill'lerini repo `.claude/skills/`'e **vendor** etmek (Cowork bu klasörü okur — `manavgat-butik-kurallari` zaten orada).
+
+### 60.1 code-review (resmi Anthropic)
+
+- **7B.1** — Cowork yolu: `engineering` plugini (= Modül 7A.6, code-review skill'i). CLI yolu: anthropics/claude-code `code-review` plugini built-in; PR'da `/code-review [--comment]` (4 paralel agent, 80+ güven eşiği, CLAUDE.md uyum denetimi). Ön koşul (CLI): `gh` kurulu+auth. Gerekçe: kalite kapısı. Doğrulama: bir PR'da çalıştır → ≥80 güvenli bulgular.
+
+### 60.2 superpowers (resmi marketplace; SEÇİCİ al)
+
+- **7B.2** — Karar: KOMPLE kurma — senin iki-oturum/DETAYLI PLAN/DÜRÜSTLÜK sisteminle çakışır. Yalnız üç skill referans alınır: `test-driven-development`, `verification-before-completion`, `subagent-driven-development`. CLI yolu: `/plugin install superpowers@claude-plugins-official` (gerekirse). Cowork yolu: yalnız bu üç SKILL.md'yi `.claude/skills/`'e vendor et (her biri tek tek listelenir; markdown, bağımlılıksız). Gerekçe: TDD + tamamlama-öncesi doğrulama mevcut sistemini güçlendirir. Doğrulama: vendor edilen skill(ler) `.claude/skills/` altında; isim çakışması yok.
+- **7B.3** — Lisans/atıf: superpowers MIT; vendor edilen dosyaların başına kaynak/lisans satırı eklenir. Doğrulama: dosya başında atıf.
+
+### 60.3 gstack (ŞİMDİLİK KURMA — değerlendir)
+
+- **7B.4** — Karar: gstack Bun + derlenen browser binary ister, Claude Code CLI/Conductor odaklı, Cowork ile uyumsuz; ağır. En değerli parçası `/plan-design-review` + `/qa-design-review` (AI-slop tespiti). Cowork'te bu ihtiyaç KISMEN karşılı: kurulu `design:design-critique` + `design:accessibility-review` skill'leri var. Eylem: gstack şimdilik kurulmaz; AI-slop/tasarım denetimi gerektiğinde önce mevcut `design:*` skill'leri kullanılır; gstack ileride yalnız CLI ortamında yeniden değerlendirilir. Doğrulama: karar CODE_PROGRESS'te; `design:design-critique` ile bir vitrin denetimi denenir.
+
+### 60.4 Kabul Kriterleri (7B)
+
+- [ ] code-review yolu kullanılabilir (Cowork `engineering` veya CLI `/code-review`).
+- [ ] superpowers'tan yalnız 3 seçili skill referans/vendor; komple kurulum YOK; atıf var.
+- [ ] gstack kurulmadı; karar gerekçesiyle yazılı; `design:design-critique` denendi.
+
+---
+
+## 61. Modül 7C — Güvenlik CI + Bağımlılık Taraması (kullanıcının 4 maddesi; repo build işi)
+
+**Not:** CodeQL/Dependabot/Semgrep, repo GitHub'da + Actions açıkken anlamlıdır (deploy.yml zaten Actions kullanıyor). Public repoda hepsi ücretsiz; private'ta Student Pack/GitHub Pro ile (PLAN 45.6).
+
+### 61.1 npm audit → `run.sh --check` (hemen yapılabilir)
+
+- **7C.1** — Dosya: `run.sh` (`--check` modu, prettier kontrolünden sonra). Eylem: `$NPX_CMD npm audit --audit-level=high || say "npm audit: yüksek/kritik açık VAR — yukarı bak (build bloklanmaz)"`. Gerekçe: bağımlılık açıklarını görünür kıl; transitive/false-positive build'i kırmasın diye exit kırılmaz (uyarı-only). Doğrulama: `./run.sh --check` audit satırı basar.
+- **7C.2** — Dosya: `README.md` (Komutlar) + Bölüm 18 senkronu. Eylem: --check'in artık audit de koştuğunu yaz. Doğrulama: README günceldir.
+
+### 61.2 Dependabot
+
+- **7C.3** — Dosya: `.github/dependabot.yml` (YENİ). Eylem: `package-ecosystem: npm`, `directory: "/"`, `schedule: weekly`, açık PR limiti makul (örn. 5); ayrıca `github-actions` ekosistemi (workflow pinleri için). Gerekçe: bağımlılık güncellemeleri otomatik PR. Doğrulama: GitHub → Insights/Dependabot aktif; ilk PR'lar.
+
+### 61.3 CodeQL
+
+- **7C.4** — Dosya: `.github/workflows/codeql.yml` (YENİ). Eylem: dil `javascript-typescript`, tetik `push`+`pull_request` (main) + `schedule` (haftalık); GitHub'ın default CodeQL setup'ı tercih edilir. Gerekçe: veri-akışı SAST (XSS/injection/SSRF). Doğrulama: Actions'ta CodeQL run yeşil; Security → Code scanning bulguları.
+
+### 61.4 Semgrep (OSS)
+
+- **7C.5** — Dosya: `.github/workflows/semgrep.yml` (YENİ). Eylem: `semgrep ci` + rulesets `p/javascript`, `p/typescript`, `p/react`, `p/nextjs`, `p/secrets`; PR'da çalışır. Gerekçe: Next.js/JS'e özgü hızlı kurallar + secret tarama. Doğrulama: Actions'ta semgrep run; bulgular PR'a/Security'ye.
+
+### 61.5 RLS — asıl güvenlik sınırı (pointer)
+
+- **7C.6** — Eylem: Supabase RLS doğrulamaları (Bölüm 13/14) Faz 6C canlı kurulumunda koşulur; ayrıca Supabase Studio **Security Advisors** raporu temizlenir (RLS kapalı tablo, SECURITY DEFINER view vb.). Gerekçe: SAST kod akışını görür ama asıl yetki sınırı RLS'tir. Doğrulama: 13/14 matrisleri yeşil + advisors temiz → CODE_PROGRESS.
+
+### 61.6 Bölüm 18 / dosya envanteri
+
+- **7C.7** — `.github/` yeni dosyaları (dependabot.yml, codeql.yml, semgrep.yml) README "CI/CD" bölümünde listelenir; deploy.yml'e dokunulmaz. Doğrulama: README listesi.
+
+### 61.7 Kabul Kriterleri (7C)
+
+- [x] `run.sh --check` npm audit (high+) koşuyor; build'i kırmıyor; README güncel. — **KANIT:** `grep "npm audit" run.sh` satır 149 + `bash -n run.sh → OK` (2026-06-15)
+- [ ] `.github/dependabot.yml` aktif; ilk Dependabot PR'ı geldi. — **YAPILAMADI:** push bekliyor; YAML geçerli (yamllint OK, 2026-06-15)
+- [ ] CodeQL workflow yeşil; Security → Code scanning erişilebilir. — **YAPILAMADI:** push bekliyor; YAML geçerli (yamllint OK, 2026-06-15)
+- [ ] Semgrep workflow yeşil; bulgular raporlanıyor. — **YAPILAMADI:** push bekliyor; YAML geçerli (yamllint OK, 2026-06-15)
+- [ ] (6C ile) RLS 13/14 yeşil + Supabase Security Advisors temiz. — KAPSAM DIŞI bu oturumda (Faz 6C ile)
+- [x] Yeni .github dosyaları README'de; Bölüm 18 senkronu. — **KANIT:** `grep "codeql\|semgrep\|dependabot" README.md` (2026-06-15)
+
+---
+
+## Faz 7 — Uygulama Sırası
+
+1. **7A.5 + 7C.1/7C.2** (repo build, hemen): `.claude/claude-security-guidance.md` + npm audit `run.sh --check`'e + README. Hesap/ağ gerektirmez.
+2. **7C.3/7C.4/7C.5/7C.7** (repo build): dependabot + CodeQL + Semgrep workflow'ları + README; GitHub'a push'ta etkinleşir.
+3. **7A (Yol B) + 7B** (operasyon/CLI veya Cowork plugin): security-guidance CLI kurulumu, `engineering` plugini, superpowers seçili skill vendor'ı — kullanıcı kararına bağlı, kendi oturumunda.
+4. **7C.6 / RLS** Faz 6C canlı kurulumla birlikte.
+
+Başlatma komutu (Shop Project Builder — yalnız repo-build parçaları 7A.5 + 7C): **"PLAN.md'yi ve .claude/skills/manavgat-butik-kurallari/SKILL.md'yi oku; AGENTS.md gereği Next 16 için node_modules/next/dist/docs/ doğrula. Faz 7'nin REPO-BUILD parçalarını uygula: 7A.5 (.claude/claude-security-guidance.md — beş madde, sır yok), 7C.1+7C.2 (run.sh --check'e `npm audit --audit-level=high` uyarı-only + README), 7C.3 (.github/dependabot.yml npm+github-actions weekly), 7C.4 (.github/workflows/codeql.yml javascript-typescript), 7C.5 (.github/workflows/semgrep.yml p/javascript,typescript,react,nextjs,secrets), 7C.7 (README CI/CD listesi). deploy.yml'e DOKUNMA. Bölüm 18 senkronu zorunlu. KABUL: `./run.sh --check` audit basıyor + workflow YAML'ları geçerli (yaml lint) + tsc/eslint/prettier sıfır + sh TEST_P.sh yeşil. 7A(Yol B)/7B/7C.6 operasyon — bu oturumda YAPMA. BİTİŞTE Bölüm 59/61 ilgili kutuları (kanıtla) + Faz Takibi + CODE_PROGRESS + CONTEXT 8/9. DÜRÜSTLÜK/DETAYLI PLAN/BUILDER KOMUTU bağlayıcı; sapma → CODE_PROGRESS."**
+
+---
+
+# FAZ 9 — MANAVGAT BUTİK STUDIO (içerik + tasarım yönetim uygulaması)
+
+> Planlandı 2026-06-16 (planlama oturumu; araştırma + mimari gerekçe CODE_PROGRESS 2026-06-16 oturumunda). Faz 8'de sitenin İÇİNE gömülü admin paneli kaldırıldı; **Studio**, onun temiz, AYRI, mobil-öncelikli halefidir: mağaza sahibinin (iPhone, laptopsuz) ve adminin (Mac) içerik + tasarım + ürün/görsel yönetebileceği özel bir uygulama. Satış yine Shopier'de; vitrin yine salt-okunur statik. **İnşa BUILDER tarafından yapılır; bu bölüm bağlayıcı spec'tir.** Alt fazlar 9A-9K (Bölüm 63-73). Tüm kutular kanıtsız → işaretsiz (DÜRÜSTLÜK).
+
+## 62. Studio — Mimari, Katman Ayrımı ve Onay Bekleyen Kararlar
+
+### 62.0 Mimari (Aile B: Supabase BaaS + ayrı app)
+
+```
+[Vitrin: statik, GitHub Pages]  anon key, salt-okuma ─┐
+[Studio App: Expo/PWA]  auth JWT, SIRSIZ ─────────────┤
+                                                       ▼
+                              [Supabase]  Postgres+RLS · Storage · Auth(2 hesap, signup kapalı)
+                                          Edge Functions (SIRLAR BURADA):
+                                            translate-content (DeepL/Google)  · trigger-rebuild (GitHub PAT)
+                                                       ▼
+                              GitHub Actions → statik export → GitHub Pages
+```
+
+Gerekçe (neden Aile B, neden Git-CMS değil): mevcut Supabase veri modeli + çeviri pipeline (Postgres trigger) + data-driven filtre/sıralama/kategori + `repository_dispatch` rebuild ZATEN var; Git-CMS (Sveltia/Decap) bunları kırar (Supabase'i baypas eder → çeviri otomasyonu çöker). Aile A (Sveltia) yalnız "Supabase'den de vazgeç" senaryosunda B-planıdır.
+
+### 62.1 Katman/repo ayrımı (NET — builder buna uyar)
+
+- **Bu repo (vitrin):** yalnız tasarım-token TÜKETİMİ (Faz 9D), yeni Supabase migration'ları (`supabase/migrations/`), yeni Edge Function (`supabase/functions/trigger-rebuild/`), fixtures senkronu, .md kayıtları. Vitrinin statik/salt-okuma karakteri KORUNUR; Studio kodu bu repoya GİRMEZ.
+- **Studio repo (AYRI, YENİ):** Expo/PWA uygulaması kendi deposunda. Gerekçe: vitrinin statik export temizliğini ve güvenlik yüzeyini ayrı tutmak (5.1 katman ayrımı). Supabase aynı projedir (ortak backend).
+- **Sır ayrımı (değişmez):** `service_role`, GitHub PAT, DeepL key YALNIZ Edge Function'da; her iki client (vitrin + Studio) yalnız anon/auth JWT taşır. Bir client binary'si tamamen tersine çevrilebilir kabul edilir.
+
+### 62.2 KARARLAR (kullanıcı onayı 2026-06-16 — SABİT; builder bunlara uyar)
+
+| #   | Karar           | KARAR                                                                                   | Gerekçe / not                                                                                                                                                                                     |
+| --- | --------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| K-A | App platformu   | **PWA** (React + TS; "Ana Ekrana Ekle" → standalone, tam ekran, app gibi)               | Kamera GEREKMEZ (foto galeriden); ÜCRETSIZ + kalıcı kurulum (Apple hesabı/App Store yok); app-konforu standalone modla gelir. Native kamera/UX ileride şartsa aynı React kodu Expo'ya taşınabilir |
+| K-B | Tasarım kapsamı | **Tier 1 + Tier 2** (token: renk/font/spacing + yapısal config)                         | Tier 3 (komple redesign) app'te YOK                                                                                                                                                               |
+| K-C | CMS ailesi      | **Aile B** (Supabase + özel app)                                                        | Mevcut Supabase modeli + çeviri pipeline + filtre modeli korunur                                                                                                                                  |
+| K-D | Supabase ortamı | **DEV + PROD iki proje** (MCP/LLM yalnız DEV'e)                                         | Gerçek veri korunur; MCP yalnız dev (Supabase güvenlik rehberi)                                                                                                                                   |
+| K-E | Studio repo     | **Ayrı repo**                                                                           | Vitrinin statik temizliği + güvenlik yüzeyi izole (5.1)                                                                                                                                           |
+| K-F | Studio hosting  | **Vercel (ücretsiz)** — PWA orada barınır, Supabase girişiyle korumalı (yalnız 2 hesap) | K-A=PWA olduğu için Expo EAS/TestFlight yok                                                                                                                                                       |
+
+> Çerçeve kararı: PWA = "tarayıcıya girmek" DEĞİL — iOS'ta "Ana Ekrana Ekle" sonrası standalone modda (adres çubuğu/sekme yok) açılır. Foto yükleme galeri/dosya seçici ile (kamera yok). Framework seçimi (Vite+React vs Next.js SPA) 9A spec'inde netleştirilir; öneri lean **Vite + React + TS** SPA.
+
+> Tier 3 (keyfi/komple redesign, serbest HTML/CSS/JS) HER HÂLÜKÂRDA app'ten YAPILAMAZ — kod değişikliğidir, developer + code review + CI (CodeQL/Semgrep, Faz 7) yolundan geçer. Bu, stored-XSS sınırının değişmezidir (62.3/Faz 9I).
+
+### 62.3 Değişmez güvenlik ilkeleri (Faz 9 boyunca bağlayıcı)
+
+1. Sır yalnız Edge Function'da; client'ta yalnız anon/auth JWT (62.1).
+2. Tasarım = whitelist'li token şeması (renk/font/spacing allow-list + DB CHECK); ASLA serbest HTML/CSS/JS (stored-XSS önlemi).
+3. Yazma yalnız auth'lu editör (`is_editor()`); RLS nesne-düzeyi yetki (BOLA/IDOR önlemi, OWASP API1:2023); client ID'sine güvenilmez.
+4. Storage: jpg/png/webp allow-list, SVG YASAK (SVG-XSS), boyut limiti (DoS), dosya adı sanitizasyonu (path traversal).
+5. Rebuild yalnız Edge Function broker üzerinden (PAT server'da) + rate-limit/debounce.
+6. Supabase MCP: yalnız DEV proje + read-only + project-scoped + `.mcp.json` gitignore + manuel onay.
+
+## 63. Faz 9A — Spec + Veri Sözleşmesi (planlama/hazırlık; kod yok)
+
+- **9A.1** — Eylem: `product-management:write-spec` ile Studio PRD'si + ekran envanteri (giriş · ürün listesi/formu · foto upload · kategori · filtre · sıralama · metin/`site_content` · tasarım editörü · canlı önizleme · yayın · audit). Gerekçe: ekranlar netleşmeden veri sözleşmesi tamamlanmaz. Doğrulama: PRD dosyası Studio repo'sunda; ekran listesi 62.2 kararlarıyla tutarlı.
+- **9A.2** — Eylem: Yazılabilir alan ALLOW-LIST'i (tablo×kolon) çıkar: Studio'nun yazabileceği tam kolon kümesi (örn. `products.name/description/price/stock_quantity/status/gender/images/category_id` + filtre atamaları; `created_at/sync_*/id` YAZILAMAZ). Gerekçe: en az ayrıcalık (5.2/#8) — RLS + kolon kısıtı bu listeye dayanır. Doğrulama: liste 9C.2 policy'lerine birebir.
+- **9A.3** — Eylem: `theme_tokens` şeması taslağı (renk anahtarları = mevcut palet token adları; font = whitelist; spacing/radius ölçeği). Gerekçe: 9D migration + vitrin tüketimi buna dayanır. Doğrulama: taslak 9D.1 ile birebir.
+
+## 64. Faz 9B — Supabase Canlı Kurulum (OPERASYON; DEV önce)
+
+- **9B.1** — Eylem: **Development** Supabase projesi aç; `.env.local` (NEXT*PUBLIC*\* + SERVICE_ROLE). Gerekçe: K-D — LLM/MCP yalnız DEV'e dokunur (prod veri korunur). Doğrulama: `./run.sh --check` env uyarısı yok.
+- **9B.2** — Eylem: Mevcut migration'ları uygula (`0001`–`0006`, admin kaldırılmış güncel halleri) SQL Editor'de sırayla. Gerekçe: şema temeli. Doğrulama: tablolar + RLS select policy'leri Supabase'te görünür.
+- **9B.3** — Eylem: `product-images` bucket + `site-assets` bucket (YENİ, hero/tema görselleri) + Storage policy (jpg/png/webp, ≤5MB, **SVG yasak**). Gerekçe: foto upload + tema görseli (62.3/#4). Doğrulama: bucket'lar + policy'ler listelenir.
+- **9B.4** — Eylem: Auth > signup KAPALI; 2 editör hesabını Edge/Dashboard ile oluştur (parola env, koda yazılmaz). Gerekçe: müşteri üyeliği yok; yalnız 2 personel. Doğrulama: Auth'ta 2 kullanıcı; signup kapalı.
+- **9B.5** — Eylem: `./run.sh --seed` ile içerik + `./RUN_PREVIEW.sh` / `./run.sh` ile vitrin canlı doğrula. Gerekçe: backend hazırlığı app'ten önce. Doğrulama: vitrin 7 ürün + filtre/dil çalışır.
+- **9B.6** — Eylem: Supabase MCP'yi **DEV + read-only + project-scoped** kur; `.mcp.json` gitignore'da. Gerekçe: 62.3/#6. Doğrulama: MCP yalnız DEV'i listeler; write tool yok.
+
+## 65. Faz 9C — Auth + RLS "editör yazma" katmanı (temiz, dar)
+
+- **9C.1** — Dosya: `supabase/migrations/0007_app_editors.sql` (YENİ). Eylem: `app_editors(id uuid pk references auth.users on delete cascade, email text, created_at)` + `is_editor()` security-definer (`select exists(select 1 from app_editors where id = auth.uid())`). Gerekçe: kaldırılan profiles/role yerine DAR editör kavramı (admin/owner ayrımı YOK). Doğrulama: `select is_editor()` editör oturumunda true.
+- **9C.2** — Dosya: `supabase/migrations/0008_editor_write.sql` (YENİ). Eylem: products/categories/filters/filter_options/product_filter_options/sort_options/store_settings/site_content/theme_tokens için `for all using (is_editor()) with check (is_editor())` yazma policy'leri (anon SELECT politikaları korunur). Gerekçe: yazma yalnız auth'lu editör (62.3/#3). Doğrulama: anon yazma reddedilir; editör yazabilir (RLS testi).
+- **9C.3** — Eylem: Kolon-düzeyi koruma — sistem alanlarını (`id`, `created_at`, `sync_*`) UPDATE'ten koruyan trigger veya `revoke`/policy. Gerekçe: 9A.2 allow-list (en az ayrıcalık). Doğrulama: editör `sync_status` güncelleyemez (test).
+- **9C.4** — Dosya: `.claude/claude-security-guidance.md`. Eylem: "editör yazma katmanı geri geldi (is_editor, DAR), service_role hâlâ yalnız Edge/seed; vitrin hâlâ salt-okuma" notu. Gerekçe: güvenlik dokümanı canlı tutulur. Doğrulama: dosyada `is_editor` geçer; emoji yok.
+
+## 66. Faz 9D — Tasarım Token Modeli (theming) + Vitrin Tüketimi
+
+- **9D.1** — Dosya: `supabase/migrations/0009_theme_tokens.sql` (YENİ). Eylem: `theme_tokens(id int pk default 1 check(id=1), colors jsonb, fonts jsonb, spacing jsonb, radius jsonb, updated_at)` + değer ALLOW-LIST CHECK'leri (renkler `#rrggbb` regex; font whitelist; sayısal aralık). Gerekçe: Tier 1 tasarım data-driven + güvenli (62.3/#2). Doğrulama: geçersiz renk/font INSERT reddedilir.
+- **9D.2** — Dosya: `lib/queries.ts`. Eylem: `getThemeTokens()` (anon public client; isPreview → fixture). Gerekçe: vitrin token'ı build-anında okur. Doğrulama: tsc sıfır; fonksiyon fixture döndürür (preview).
+- **9D.3** — Dosya: `app/[locale]/layout.tsx` (veya yeni `components/store/ThemeStyle.tsx`). Eylem: token'lardan `:root{--color-…}` CSS değişkenlerini build-anında inline `<style>` ile bas (statik-export uyumlu; serbest CSS DEĞİL, yalnız değişken değerleri). Gerekçe: mevcut Tailwind v4 `@theme` değişken sistemine oturur. Doğrulama: `STATIC_EXPORT=1` build çıktısında `<style>` token override görünür.
+- **9D.4** — Dosya: `lib/preview/fixtures.ts`. Eylem: `theme` fixture ekle (mevcut palet değerleri). Gerekçe: önizleme senkronu (Bölüm 18 kuralı). Doğrulama: `./RUN_PREVIEW.sh` token'la render eder; `node scripts/messages-audit.mjs` etkilenmez.
+- **9D.5** — Dosya: `README.md` + `.env.example` (gerekirse). Eylem: tema tablosu + Studio env'leri envantere ekle (Bölüm 18 üçlü senkron). Gerekçe: kanonik envanter kuralı. Doğrulama: README "Hesaplar/Env" güncel.
+
+## 67. Faz 9E — Studio App İskeleti (PWA; AYRI repo)
+
+- **9E.1** — Eylem: PWA projesi başlat (öneri **Vite + React + TS**; SPA); web manifest + service worker (yüklenebilir, standalone display) + app ikonu (vitrinle aynı marka); ESLint/Prettier/tsc sıfır baseline; emoji yasak; ikon `lucide-react`; fontlar Playfair Display + Montserrat. Gerekçe: K-A=PWA (ücretsiz, app-konforu standalone modla); vitrinle tasarım tutarlılığı + kod kalitesi kapısı. Doğrulama: `tsc`/`eslint`/`prettier` sıfır; Lighthouse "Installable" PWA geçer.
+- **9E.2** — Eylem: `@supabase/supabase-js` + **PKCE flow** + oturum (browser; `persistSession`). Gerekçe: web güvenli oturum (Supabase resmi web pattern). Doğrulama: giriş→oturum kalıcı; çıkış temizler.
+- **9E.3** — Eylem: Giriş ekranı (2 hesap) + "yetkisiz" durumu (`is_editor()` false → erişim yok). Gerekçe: yalnız editör. Doğrulama: editör-olmayan oturum veriyi yazamaz/görmez.
+- **9E.4** — Eylem: Navigasyon iskeleti + ortak tasarım sistemi (palet/fontlar token'dan); responsive (telefon-öncelikli). Gerekçe: tutarlı UX + iPhone'da app gibi. Doğrulama: Mac (tarayıcı) + iPhone (Safari → Ana Ekrana Ekle → standalone) "ürün listele" çalışır.
+
+## 68. Faz 9F — İçerik CRUD Modülleri
+
+- **9F.1** — Eylem: Ürün listesi + arama + durum rozetleri (draft/active/archived). Doğrulama: liste Supabase'ten gelir; arama çalışır.
+- **9F.2** — Eylem: Ürün formu (4 dil sekmeli, TR zorunlu, diğerleri boş→TR fallback) + **client zod** doğrulama. Gerekçe: girdi doğrulama (62.3). Doğrulama: geçersiz form gönderilemez.
+- **9F.3** — Eylem: Foto upload (**galeri/dosya seçici** — kamera YOK; imzalı upload → `product-images` → sıralama/kapak/client-side WebP+resize). Gerekçe: kolay foto (galeriden); kamera kapsam dışı (K-A). Doğrulama: iPhone galerisinden foto yüklenir; vitrinde rebuild sonrası görünür.
+- **9F.4** — Eylem: Kategori CRUD. **9F.5** — Filtre + filtre-seçeneği CRUD. **9F.6** — Sıralama ölçütü CRUD. Gerekçe: data-driven model (vitrinde otomatik belirir). Doğrulama: yeni filtre vitrin rebuild'inde çıkar.
+- **9F.7** — Eylem: `site_content` editörü (hero/editoryal/yasal metinler). Doğrulama: metin değişimi vitrinde rebuild sonrası görünür.
+- **9F.8** — Eylem: Çeviri düzeltme arayüzü (otomatik EN/DE/RU/UK göster + elle düzelt; TR değişmedikçe ezilmez — K4). Gerekçe: pipeline ile uyum. Doğrulama: elle düzeltilen çeviri korunur.
+
+## 69. Faz 9G — Tasarım Editörü (Tier 1/2)
+
+- **9G.1** — Eylem: Renk paleti editörü (token; renk seçici → `theme_tokens.colors`, allow-list). Doğrulama: geçersiz renk reddedilir; geçerli renk app içi önizlemede anında.
+- **9G.2** — Eylem: Font seçimi (whitelist'ten). **9G.3** — Spacing/radius ölçeği. Gerekçe: Tier 1 (62.2/K-B). Doğrulama: değişiklik `theme_tokens`'a yazılır + vitrin rebuild'inde uygulanır.
+- **9G.4** — (K-B Tier 2 ise) Yapısal config: bölüm aç/kapa, hero varyantı, sıralama. Gerekçe: data-driven yapısal esneklik (kod değil). Doğrulama: config DB'de; vitrin tüketir.
+
+## 70. Faz 9H — Önizleme + Yayın (rebuild broker)
+
+- **9H.1** — Eylem: Studio içi canlı önizleme (vitrinle aynı veriyi app'te render). Gerekçe: statik rebuild gecikmesini UX'te gizle. Doğrulama: değişiklik app önizlemede anında.
+- **9H.2** — Dosya: `supabase/functions/trigger-rebuild/index.ts` (YENİ). Eylem: JWT editör doğrula → GitHub PAT (server) ile `repository_dispatch 'content-updated'`; **rate-limit + debounce**. Gerekçe: PAT client'ta olmaz; spam rebuild önlenir (62.3/#5). Doğrulama: editör tetikler → Actions koşar; anon 401.
+- **9H.3** — Eylem: "Yayınla" akışı + rebuild durum göstergesi (Actions durumu salt-okuma). Doğrulama: yayın sonrası Pages güncellenir (~1-2 dk); durum app'te görünür.
+
+## 71. Faz 9I — Güvenlik Sertleştirme + Tehdit Modeli
+
+- **9I.1** — Eylem: Tüm Edge Function girdileri zod + allow-list; doğrulanmamış gövde reddedilir. Doğrulama: kötücül gövde 400.
+- **9I.2** — Eylem: Storage tip/boyut/SVG-yasak/ad-sanitizasyon kontrolleri (client + Edge/policy çift katman). Doğrulama: SVG/aşırı-boyut upload reddedilir.
+- **9I.3** — Eylem: Rate-limit (auth denemeleri + rebuild + upload). **9I.4** — `audit_log` tablosu (kim/ne/ne zaman) + geri-al. Gerekçe: defacement/geri-al (5.2/#2). Doğrulama: değişiklik audit'e düşer.
+- **9I.5** — Eylem: CORS yalnız Studio origin; JWT kısa ömür + refresh; Supabase **Security Advisors** temiz. Doğrulama: advisors raporu temiz.
+- **9I.6** — Eylem: 5.2 tehdit tablosunu (XSS/defacement/sır/upload/BOLA/rebuild/çeviri/aşırı-yetki) madde madde doğrula; sonuç CODE_PROGRESS. Doğrulama: her satır "mitige" kanıtı.
+- **9I.7** — Eylem: Studio repo'suna da CI (`npm audit` + CodeQL/Semgrep + tsc/eslint/prettier). Gerekçe: kod kalitesi/güvenlik kapısı (Faz 7 paritesi). Doğrulama: workflow yeşil.
+
+## 72. Faz 9J — Test + Dağıtım
+
+- **9J.1** — Eylem: Vercel'e deploy (Supabase girişiyle korumalı). **9J.2** — Mac'te (tarayıcı) + iPhone'da (Safari → **Ana Ekrana Ekle → standalone**) uçtan uca akış; arkadaşınla iPhone'da. Gerekçe: iki ortam da gerekli (kullanıcı şartı); kurulum ÜCRETSIZ + kalıcı. Doğrulama: her iki cihazda CRUD + galeri foto + yayın çalışır; iPhone'da ikon → tam ekran açılır.
+- **9J.3** — Eylem: Erişilebilirlik (`design:accessibility-review`) + temel E2E testler + PWA "Installable"/standalone doğrulaması. Doğrulama: a11y raporu + testler yeşil; Lighthouse PWA geçer.
+
+## 73. Faz 9K — Dokümantasyon + .md Senkronu (EN SON)
+
+- **9K.1** — Eylem: PLAN Faz 9 kutuları (kanıtla) + Faz Takibi + CONTEXT §5/§8/§9 + CODE_PROGRESS oturum kaydı + README (Studio bölümü + env envanteri) + SKILL/güvenlik md + fixtures senkronu. Gerekçe: kayıt dosyaları + Bölüm 18 + büyük .md disiplini (hedefli edit). Doğrulama: `prettier --check .` temiz; envanter tutarlı.
+
+## Faz 9 — Uygulama Sırası
+
+1. **9A** (spec/veri sözleşmesi) — 62.2 KARARLARI SABİT (2026-06-16); yeni teyit gerekmez.
+2. **9B** (Supabase DEV kurulum, operasyon) → **9C** (auth + editör RLS) → **9D** (tema token + vitrin tüketimi; BU REPO).
+3. **9E** (Studio PWA iskelet) → **9F** (içerik CRUD) → **9G** (tasarım editörü) → **9H** (önizleme + rebuild broker).
+4. **9I** (güvenlik sertleştirme) → **9J** (test/dağıtım) → **9K** (.md senkronu).

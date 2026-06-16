@@ -27,12 +27,14 @@ Bu depo, Manavgat'taki bir butik giyim mağazasının vitrini + admin panelidir 
 
 ## Güvenlik Değişmezleri
 
-- Client tarafında DAİMA anon key; `SUPABASE_SERVICE_ROLE_KEY` ve `SHOPIER_PAT` yalnız server kodu/Edge/seed. Sırlar asla koda veya dokümana yazılmaz.
-- Tüm tablolarda RLS; yazma `staff_role() in ('admin','owner')`; kullanıcı/rol yönetimi yalnız admin. Müşteri üyeliği YOKTUR; register yüzeyi eklenmez.
-- Tüm form girdileri zod'dan geçer; Shopier senkron hatası ürün kaydını asla bloklamaz.
+> **NOT (2026-06-15, Faz 8):** Admin/owner panel + auth + rol mekanizması KALDIRILDI. Depo artık salt-okunur statik vitrin + anon Supabase okuma katmanıdır. Kanonik güvenlik rehberi: `.claude/claude-security-guidance.md`.
+
+- Client/vitrin tarafında DAİMA anon key (`lib/supabase/public.ts`); `SUPABASE_SERVICE_ROLE_KEY` yalnız seed/Edge Function. Sırlar asla koda veya dokümana yazılmaz.
+- Tüm tablolarda RLS; **anon yalnız aktif içeriği OKUR, yazma politikası yoktur → yazma yalnız service_role (Supabase Dashboard / seed).** `staff_role()`/profiles/admin/owner rolleri YOK. Müşteri üyeliği YOKTUR; register/giriş yüzeyi eklenmez.
+- Vitrine geri bir form/yazma yüzeyi eklenirse girdi doğrulaması (şema/sanitizasyon) zorunludur; `dangerouslySetInnerHTML` daima kaçışlanır (JSON-LD için `lib/json-ld.ts` `safeJsonLd()`).
 
 ## Süreç Notları
 
-- Diller: TR (varsayılan), EN, DE, RU, UK — DB içerikleri jsonb `{tr,en,de,ru,uk}`; UI metinleri `messages/*.json`. Owner yalnız TR girer; çeviri pipeline'ı (DeepL→Google fallback) kalanını doldurur; elle düzeltilmiş çeviriler TR değişmedikçe ezilmez.
-- Yayın: vitrin GitHub Pages'te statik export; admin+API yerelde `./run.sh`. Statik export'la uyumsuz API (cookies, middleware, dynamic searchParams) vitrin sayfalarında kullanılmaz; filtre/arama/sıralama client-side'dır.
+- Diller: TR (varsayılan), EN, DE, RU, UK — DB içerikleri jsonb `{tr,en,de,ru,uk}`; UI metinleri `messages/*.json`. İçerik TR girilir (Supabase Dashboard / seed); çeviri pipeline'ı (DeepL→Google fallback) kalanını doldurur; elle düzeltilmiş çeviriler TR değişmedikçe ezilmez.
+- Yayın: vitrin GitHub Pages'te statik export; `./run.sh` yerelde vitrin dev sunucusunu açar (admin+API kaldırıldı). Statik export'la uyumsuz API (cookies, dynamic searchParams) vitrin sayfalarında kullanılmaz; filtre/arama/sıralama client-side'dır.
 - Başlatma komutu kalıbı: "PLAN.md'yi oku; Faz X'i Bölüm Y spec'lerine birebir uyarak uygula; kabul kriterlerini doğrula ve kutuları işaretle."

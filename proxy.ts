@@ -12,7 +12,7 @@ export const config = {
     "/(tr|en|de|ru|uk)/:path*",
     // Root → default locale redirect
     "/",
-    // Exclude api, _next and static files
-    "/((?!api|_next|admin|.*\\..*).*)",
+    // Exclude _next and static files
+    "/((?!_next|.*\\..*).*)",
   ],
 };

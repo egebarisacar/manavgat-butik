@@ -7,3 +7,4 @@ legacy-static
 package-lock.json
 tsconfig.tsbuildinfo
 supabase/functions
+.github

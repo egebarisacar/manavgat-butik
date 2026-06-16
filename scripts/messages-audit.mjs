@@ -30,8 +30,8 @@ const ALLOWLIST = [
 ];
 
 // Tamamı TR-özel olan namespace'ler — vitrin dil dosyalarında bulunması gerekmez.
-// Admin paneli yalnız TR konuşan mağaza sahibi tarafından kullanılır.
-const NAMESPACE_IGNORE = new Set(["admin"]);
+// (Admin paneli kaldırıldı; şu an TR-özel namespace yok.)
+const NAMESPACE_IGNORE = new Set([]);
 
 function flatKeys(obj, prefix = "") {
   return Object.entries(obj).flatMap(([k, v]) => {

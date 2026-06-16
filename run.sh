@@ -6,7 +6,7 @@
 # Kullanim:
 #   ./run.sh             gelistirme sunucusu (http://localhost:3000)
 #   ./run.sh --prod      production build + start
-#   ./run.sh --seed      once seed calistirir (hesaplar + icerik), sonra dev
+#   ./run.sh --seed      once seed calistirir (icerik: kategori/filtre/urun/ayar), sonra dev
 #   ./run.sh --export    statik export build + yerel onizleme (npx serve out)
 #   ./run.sh --check     sunucu acmadan tsc + lint saglik kontrolu
 #   ./run.sh --test      onizleme sunucusu acar, Playwright testlerini kosar, kapar
@@ -18,7 +18,7 @@
 # KURAL: Projedeki her guncellemede bu script, RUN_PREVIEW.sh ve README.md
 # birlikte guncellenir (PLAN.md Bolum 18). Locale eklentisinde proxy.ts
 # matcher + generateStaticParams + messages + fixtures da guncellenir.
-# Versiyon: V12 (Faz 6)
+# Versiyon: V13 (Faz 7)
 # ============================================================================
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -94,8 +94,7 @@ if [ "$MODE" != "check" ]; then
     say ".env.local yoktu; .env.example'dan olusturuldu."
     say "Lutfen .env.local icindeki <...> alanlarini doldurun (README.md > Ilk Kurulum):"
     say "  - NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY (zorunlu)"
-    say "  - SUPABASE_SERVICE_ROLE_KEY (seed ve kullanici yonetimi icin)"
-    say "  - SHOPIER_PAT (Shopier senkronu icin)"
+    say "  - SUPABASE_SERVICE_ROLE_KEY (seed / icerik yazma icin)"
     exit 1
   fi
   if grep -qE '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY)=.*<' .env.local; then
@@ -118,10 +117,10 @@ fi
 
 # ── 4. Istege bagli: seed ───────────────────────────────────────────────────
 if [ "$RUN_SEED" = 1 ]; then
-  if grep -qE '^(SUPABASE_SERVICE_ROLE_KEY|SEED_ADMIN_PASSWORD|SEED_OWNER_PASSWORD)=.*<' .env.local; then
-    fail "Seed icin SUPABASE_SERVICE_ROLE_KEY ve SEED_*_PASSWORD degerleri .env.local'da dolu olmali."
+  if grep -qE '^SUPABASE_SERVICE_ROLE_KEY=.*<' .env.local; then
+    fail "Seed icin SUPABASE_SERVICE_ROLE_KEY degeri .env.local'da dolu olmali."
   fi
-  say "Seed calistiriliyor (hesaplar + icerik)..."
+  say "Seed calistiriliyor (icerik: kategori/filtre/urun/ayar)..."
   $NPM_CMD run seed
 fi
 
@@ -139,12 +138,14 @@ open_when_ready() {
 }
 
 if [ "$MODE" = "check" ]; then
-  say "Saglik kontrolu basliyor (tsc + eslint + prettier)..."
+  say "Saglik kontrolu basliyor (tsc + eslint + prettier + npm audit)..."
   $NPX_CMD tsc --noEmit && say "TypeScript: TEMIZ" || { say "TypeScript HATA — yukariya bakin"; exit 1; }
   # C1: next lint Next 16'da kaldirildi (K-7); eslint dogrudan kullanilir
   $NPX_CMD eslint . && say "ESLint: TEMIZ" || { say "ESLint UYARI/HATA — yukariya bakin"; exit 1; }
   # 6A.11: Prettier bicim kontrolu (duzeltmek icin: npm run format)
   $NPX_CMD prettier --check . && say "Prettier: TEMIZ" || { say "Prettier UYARI — 'npm run format' ile duzelt"; exit 1; }
+  # 7C.1: npm audit — uyari-only; transitive/false-positive build'i bloklamasin
+  $NPX_CMD npm audit --audit-level=high || say "npm audit: yuksek/kritik acik VAR — yukariya bak (build bloklanmaz)"
   say "Saglik kontrolu tamamlandi."
 
 elif [ "$MODE" = "export" ]; then

@@ -1,14 +1,8 @@
 import { createPublicClient } from "@/lib/supabase/public";
-import { createClient } from "@/lib/supabase/server";
 import { PREVIEW } from "@/lib/preview/fixtures";
-import {
-  demoAdminProducts,
-  demoAdminProductById,
-  demoAdminSiteContent,
-} from "@/lib/preview/admin-demo";
 
 // Önizleme modu bayrağı — NEXT_PUBLIC_PREVIEW=1 ise fixture'lara erken dön.
-// Erken dönüş createClient/createPublicClient'tan ÖNCE olduğundan Supabase bağlantısı kurulmaz.
+// Erken dönüş createPublicClient'tan ÖNCE olduğundan Supabase bağlantısı kurulmaz.
 const isPreview = process.env.NEXT_PUBLIC_PREVIEW === "1";
 
 // ── Vitrin queries (static-export-safe, anon public client) ──────────────────
@@ -89,6 +83,25 @@ export async function getSiteContent(key: string): Promise<any | null> {
   return data;
 }
 
+// Theme tokens for Tier 1/2 design editor (Faz 9D)
+export type ThemeTokens = {
+  colors: Record<string, string>;
+  fonts: Record<string, string>;
+  spacing: Record<string, string>;
+  radius: Record<string, string>;
+};
+
+export async function getThemeTokens(): Promise<ThemeTokens | null> {
+  if (isPreview) return PREVIEW.theme as ThemeTokens;
+  const sb = createPublicClient();
+  const { data } = await sb
+    .from("theme_tokens")
+    .select("colors,fonts,spacing,radius")
+    .eq("id", 1)
+    .maybeSingle();
+  return (data as ThemeTokens | null) ?? null;
+}
+
 // Returns a map of key → site_content row for multiple keys
 export type SiteContentRow = {
   key: string;
@@ -111,62 +124,4 @@ export async function getSiteContentBulk(keys: string[]): Promise<Record<string,
   const out: Record<string, SiteContentRow> = {};
   for (const row of (data ?? []) as SiteContentRow[]) out[row.key] = row;
   return out;
-}
-
-// Admin: list all site_content rows
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function adminGetAllSiteContent(): Promise<any[]> {
-  if (isPreview) return demoAdminSiteContent();
-  const sb = await createClient();
-  const { data, error } = await sb.from("site_content").select("*").order("key");
-  if (error) throw error;
-  return data ?? [];
-}
-
-// Product detail page (can use cookie client since it's not force-static exported per-slug)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function getProductBySlug(slug: string): Promise<any | null> {
-  if (isPreview) {
-    const p = PREVIEW.products.find((x) => x.slug === slug);
-    if (!p) return null;
-    const cat = PREVIEW.categories.find((c) => c.id === p.category_id);
-    return { ...p, category: cat ?? null };
-  }
-  const sb = await createClient();
-  const { data, error } = await sb
-    .from("products")
-    .select(`*, category:categories(id,slug,name), product_filter_options(filter_option_id)`)
-    .eq("slug", slug)
-    .eq("status", "active")
-    .single();
-  if (error) return null;
-  return data;
-}
-
-// ── Admin queries (cookie client, runs only in local/Vercel server context) ───
-
-export async function adminGetProducts() {
-  if (isPreview) return demoAdminProducts();
-  const sb = await createClient();
-  const { data, error } = await sb
-    .from("products")
-    .select(
-      `id, slug, name, price, status, sync_status, sync_error, images, shopier_url, created_at,
-             category:categories(id,slug,name)`,
-    )
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
-}
-
-export async function adminGetProductById(id: string) {
-  if (isPreview) return demoAdminProductById(id);
-  const sb = await createClient();
-  const { data, error } = await sb
-    .from("products")
-    .select(`*, category:categories(id,slug,name), product_filter_options(filter_option_id)`)
-    .eq("id", id)
-    .single();
-  if (error) return null;
-  return data;
 }

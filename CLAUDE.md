@@ -2,7 +2,7 @@
 
 @AGENTS.md
 
-Bu depo, Manavgat'taki bir butik giyim mağazasının vitrini ve admin panelidir: Next.js 16 (App Router, TS) + Tailwind v4 + Supabase + next-intl (TR/EN/DE/RU; UK ekleniyor) + Framer Motion. Satış SİTEDE DEĞİL, ürün başına Shopier linkinde gerçekleşir. Vitrin GitHub Pages'e statik export edilir; admin+API yerelde `./run.sh` ile çalışır.
+Bu depo, Manavgat'taki bir butik giyim mağazasının vitrinidir: Next.js 16 (App Router, TS) + Tailwind v4 + Supabase + next-intl (TR/EN/DE/RU/UK) + Framer Motion. Satış SİTEDE DEĞİL, ürün başına Shopier linkinde gerçekleşir. Vitrin GitHub Pages'e statik export edilir; `./run.sh` yerelde vitrin dev sunucusunu açar. **NOT (2026-06-15, Faz 8):** Admin/owner panel + auth + rol mekanizması KOMPLE KALDIRILDI; depo artık salt-okunur statik vitrin + anon Supabase okuma katmanıdır, içerik yönetimi yalnız service_role (Supabase Dashboard / seed). Güncel durum: CONTEXT.md §6/§8/§9 + CODE_PROGRESS en üst oturum.
 
 ## Tek Gerçek Kaynaklar (her oturumun başında oku)
 
@@ -14,11 +14,12 @@ Bu depo, Manavgat'taki bir butik giyim mağazasının vitrini ve admin panelidir
 ## Değişmez Kurallar (özet — detay skill'de)
 
 1. **Emoji kesinlikle yasak** (kod, UI, doküman). İkonlar yalnız `lucide-react`. Fontlar: Playfair Display (başlık) + Montserrat (metin). Palet: bone/linen/sand/taupe/clay/charcoal/ink (+rust yalnız hata). Jenerik "AI slop" görünüm yasak; Türkçe ek uyumuna dikkat.
-2. **Güvenlik:** client'ta daima anon key; `SUPABASE_SERVICE_ROLE_KEY` ve `SHOPIER_PAT` yalnız server/Edge/seed. Tüm tablolarda RLS; yazma `staff_role() in ('admin','owner')`. Müşteri üyeliği YOK; register yüzeyi eklenmez. Sırlar asla koda/dokümana yazılmaz.
+2. **Güvenlik:** client/vitrin'de daima anon key; `SUPABASE_SERVICE_ROLE_KEY` yalnız seed/Edge. Tüm tablolarda RLS; anon yalnız aktif içeriği OKUR, yazma politikası yok → yazma yalnız service_role (Dashboard/seed). `staff_role()`/admin/owner rolleri YOK. Müşteri üyeliği/giriş yüzeyi YOK; register eklenmez. Sırlar asla koda/dokümana yazılmaz. Detay: `.claude/claude-security-guidance.md`.
 3. **run.sh + Preview kuralı (PLAN Bölüm 18):** `./run.sh` her zaman tek komutla çalışır; çalıştırma akışını etkileyen her değişiklikte `run.sh`/`RUN_PREVIEW.sh`/`README.md` aynı oturumda güncellenir. Şema/veri değişince `lib/preview/fixtures.ts` senkron tutulur; her build oturumunun çıkış kontrolü `./RUN_PREVIEW.sh` ile yapılır.
 4. **Statik export uyumu:** vitrin sayfalarında cookies/middleware/dynamic searchParams kullanılmaz; filtre/arama/sıralama client-side'dır (`CollectionClient`).
-5. Çok dillilik: owner yalnız TR girer; DB jsonb `{tr,en,de,ru,uk}`; çeviri pipeline'ı (DeepL→Google fallback) kalanını doldurur; elle düzeltilmiş çeviri TR değişmedikçe ezilmez.
+5. Çok dillilik: içerik TR girilir (Supabase Dashboard / seed); DB jsonb `{tr,en,de,ru,uk}`; çeviri pipeline'ı (DeepL→Google fallback) kalanını doldurur; elle düzeltilmiş çeviri TR değişmedikçe ezilmez.
 6. Kod yazarken uzun açıklama/öğretici metin üretme; eksiksiz ve çalışır kod + kısa sonuç bildirimi yeterli.
+7. **Doğrulama ve güvenlik kapısı:** yüksek-riskli değişikliklerde (RLS, Shopier senkron, çeviri pipeline, auth) diff ayrı bir inceleme turu/subagent ile kontrol edilir; commit öncesi sır sızıntısı taranır (`git diff` gözden geçir) ve `npm audit` çalıştırılır. Güvenlik araç/CI planı: PLAN Faz 7 (CodeQL/Dependabot/Semgrep/npm audit + RLS testleri). Definition of Done (AGENTS.md): tsc/eslint/prettier sıfır + `sh TEST_P.sh` yeşil; kutu yalnız kanıtla.
 
 ## İş Akışı
 

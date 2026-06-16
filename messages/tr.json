@@ -93,53 +93,5 @@
     "kullanim": "Kullanım Koşulları",
     "satis": "Satış, Teslimat ve İade",
     "disclaimer": "Bu belgeler bilgilendirme amaçlıdır ve hukuki tavsiye niteliği taşımaz. Yayına almadan önce avukat kontrolü gereklidir."
-  },
-  "admin": {
-    "login": {
-      "title": "Giriş",
-      "email": "E-posta",
-      "password": "Şifre",
-      "submit": "Giriş Yap",
-      "error": "E-posta veya şifre hatalı"
-    },
-    "nav": {
-      "dashboard": "Özet",
-      "products": "Ürünler",
-      "categories": "Kategoriler",
-      "filters": "Filtreler",
-      "sort": "Sıralama",
-      "settings": "Ayarlar",
-      "users": "Kullanıcılar",
-      "logout": "Çıkış"
-    },
-    "product": {
-      "new": "Yeni Ürün",
-      "edit": "Ürünü Düzenle",
-      "save": "Kaydet",
-      "delete": "Sil",
-      "archive": "Arşivle",
-      "syncRetry": "Yeniden Senkronize Et",
-      "syncStatus": {
-        "pending": "Bekliyor",
-        "synced": "Senkronize",
-        "error": "Hata"
-      },
-      "fields": {
-        "slug": "Slug",
-        "name": "Ad",
-        "description": "Açıklama",
-        "price": "Fiyat (TRY)",
-        "stock": "Stok",
-        "category": "Kategori",
-        "status": "Durum",
-        "images": "Görseller",
-        "shopierUrl": "Shopier URL"
-      }
-    },
-    "status": {
-      "draft": "Taslak",
-      "active": "Yayında",
-      "archived": "Arşiv"
-    }
   }
 }

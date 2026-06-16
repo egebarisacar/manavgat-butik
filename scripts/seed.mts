@@ -1,8 +1,11 @@
 /**
  * Manavgat Butik — scripts/seed.mts
  * Çalıştır: npx tsx scripts/seed.mts
- * Gerekli env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
- *              OWNER_EMAIL, SEED_ADMIN_PASSWORD, SEED_OWNER_PASSWORD
+ * Gerekli env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+ *
+ * Not: Admin/owner hesap mekanizması kaldırıldı (2026-06-15). Seed yalnız
+ * içerik (kategori/filtre/sıralama/ayar/ürün/site_content) yazar; içerik
+ * yönetimi artık Supabase Dashboard üzerinden (service_role) yapılır.
  */
 
 import { createClient } from "@supabase/supabase-js";
@@ -14,12 +17,8 @@ dotenv.config({ path: ".env.local" });
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-const adminPassword = process.env.SEED_ADMIN_PASSWORD!;
-const ownerPassword = process.env.SEED_OWNER_PASSWORD!;
-const ownerEmail = process.env.OWNER_EMAIL ?? "magaza@manavgatbutik.example";
-const adminEmail = "go34rit@tum.de";
 
-if (!supabaseUrl || !serviceKey || !adminPassword || !ownerPassword) {
+if (!supabaseUrl || !serviceKey) {
   console.error("Eksik env değişkeni. .env.local dosyasını kontrol et.");
   process.exit(1);
 }
@@ -27,44 +26,6 @@ if (!supabaseUrl || !serviceKey || !adminPassword || !ownerPassword) {
 const sb = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
-
-async function createAccounts() {
-  console.log("Hesaplar oluşturuluyor...");
-
-  const { data: adminUser, error: e1 } = await sb.auth.admin.createUser({
-    email: adminEmail,
-    password: adminPassword,
-    email_confirm: true,
-  });
-  if (e1 && !e1.message.includes("already")) throw e1;
-  const adminId = adminUser?.user?.id;
-
-  const { data: ownerUser, error: e2 } = await sb.auth.admin.createUser({
-    email: ownerEmail,
-    password: ownerPassword,
-    email_confirm: true,
-  });
-  if (e2 && !e2.message.includes("already")) throw e2;
-  const ownerId = ownerUser?.user?.id;
-
-  if (adminId) {
-    const { error } = await sb
-      .from("profiles")
-      .update({ role: "admin", full_name: "EgeB" })
-      .eq("id", adminId);
-    if (error) throw error;
-  }
-  if (ownerId) {
-    const { error } = await sb
-      .from("profiles")
-      .update({ role: "owner", full_name: "Mağaza Sahibi" })
-      .eq("id", ownerId);
-    if (error) throw error;
-  }
-
-  console.log("  admin:", adminEmail);
-  console.log("  owner:", ownerEmail);
-}
 
 async function seedCategories() {
   console.log("Kategoriler ekleniyor...");
@@ -676,7 +637,6 @@ async function main() {
       () => console.log("(disable_translation_triggers RPC bulunamadı — atlanıyor)"),
     );
 
-    await createAccounts();
     await seedCategories();
     await seedFilters();
     await seedSortOptions();

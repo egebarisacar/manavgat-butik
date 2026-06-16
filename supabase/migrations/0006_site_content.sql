@@ -16,10 +16,8 @@ alter table public.site_content enable row level security;
 create policy "sc_select_all" on public.site_content
   for select using (true);
 
-create policy "sc_write_staff" on public.site_content
-  for all
-  using  (public.staff_role() in ('admin', 'owner'))
-  with check (public.staff_role() in ('admin', 'owner'));
+-- Yazma yalnız service_role iledir (Dashboard/seed). Admin/owner rol mekanizması
+-- kaldırıldığı için (2026-06-15) staff yazma politikası çıkarıldı.
 
 -- updated_at otomatik güncelleme
 create or replace function public.set_site_content_updated_at()

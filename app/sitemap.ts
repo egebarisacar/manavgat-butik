@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 
+// Statik export uyumu: sitemap.xml route handler'ı her zaman statik üretilmeli.
+export const dynamic = "force-static";
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://manavgatbutik.com";
 const locales = routing.locales;
 

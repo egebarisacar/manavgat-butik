@@ -19,8 +19,9 @@ create table public.translation_jobs (
 
 alter table public.translation_jobs enable row level security;
 
-create policy "tjobs_staff_select" on public.translation_jobs for select
-  using (public.staff_role() in ('admin', 'owner'));
+-- translation_jobs yalnız Edge Function (service_role) tarafından okunup yazılır;
+-- service_role RLS'i baypas eder. Anon/staff SELECT politikası yoktur
+-- (admin/owner rol mekanizması 2026-06-15'te kaldırıldı).
 
 -- ── Vault sırları (Supabase SQL Editor'de BİR KEZ çalıştır; değerleri kendin koy)
 -- select vault.create_secret('https://<PROJE-REF>.supabase.co/functions/v1/translate-content', 'translate_fn_url');

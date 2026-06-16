@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 
+// Statik export uyumu: manifest.webmanifest route handler'ı her zaman statik üretilmeli.
+export const dynamic = "force-static";
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Manavgat Butik",
