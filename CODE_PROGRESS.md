@@ -2,6 +2,47 @@
 
 ---
 
+## Faz 9 — 9I Güvenlik Sertleştirme (2026-06-16, BUILD oturumu)
+
+### Yapılan iş
+
+**Vitrin repo:**
+
+- `supabase/migrations/0011_audit_log.sql` — audit_log tablosu + `audit_trigger()` security-definer fonksiyonu (products/categories/theme_tokens/site_content); auth.uid() NULL → servis_role/seed atlanır; is_editor() SELECT
+- `supabase/migrations/0012_storage_policies.sql` — product-images bucket: file_size_limit=5MB, allowed_mime_types=['image/jpeg','image/png','image/webp'] (SVG yasak); editör INSERT+DELETE; herkese SELECT
+- `supabase/functions/trigger-rebuild/index.ts` — `jsonResponse()` yardımcısı: tüm yanıtlar (401/403/405/429/500/502/200) CORS başlıklarını taşır; Türkçe karakter içeren hata metinleri ASCII'ye dönüştürüldü
+
+**Studio repo:**
+
+- `.github/workflows/ci.yml` — tsc + eslint + prettier + npm audit (high+critical, continue-on-error); push+PR on main; static komutlar, kullanıcı kontrolündeki girdi yok
+
+### 9I.6 — 5.2 Tehdit Tablosu Doğrulaması (kanıt)
+
+| #   | Tehdit                               | Mitigasyon                                                                                                                                                                              | Durum                                             |
+| --- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 1   | Stored-XSS / kod enjeksiyonu         | theme_tokens: DB CHECK (hex regex + font whitelist) + buildThemeCSS() client double-validate; serbest HTML/CSS/JS yazmak mümkün değil; JSON-LD safeJsonLd()                             | MİTİGE                                            |
+| 2   | Defacement / geri-al                 | audit_log (0011): products/categories/theme_tokens/site_content AFTER trigger; old_data jsonb → service_role geri yükleyebilir                                                          | MİTİGE (migration hazır; Supabase apply bekliyor) |
+| 3   | Sır sızıntısı                        | GITHUB_PAT+service_role yalnız Edge Function Vault; Studio+vitrin client'ları yalnız anon key; .env gitignored; koda/dokümana sır yazılmaz                                              | MİTİGE                                            |
+| 4   | Upload — SVG-XSS/spoof/traversal/DoS | Client: ALLOWED_MIME (no SVG), 5MB, Canvas→WebP (metadata strip), random filename (user-controlled path yok); Storage: bucket allowed_mime_types+file_size_limit (0012); en az 2 katman | MİTİGE                                            |
+| 5   | BOLA/IDOR                            | RLS is_editor() tüm yazma politikalarında; guard_product_system_fields() trigger sistem alanlarını korur; 2-editör model nesne düzeyinde sahiplik ayrımı gerektirmez                    | MİTİGE                                            |
+| 6   | Rebuild trigger suistimali           | trigger-rebuild: JWT + is_editor() + 5dk rate-limit + rebuild_log audit; GitHub PAT sunucu tarafında; anon→401, non-editor→403                                                          | MİTİGE                                            |
+| 7   | Çeviri injection                     | K4 loop-lock: translate-content trigger yalnız TR değişince tetikler; elle düzeltilen EN/DE/RU/UK ezilmez                                                                               | MİTİGE                                            |
+| 8   | Aşırı-yetki                          | is_editor() tek rol; vitrin hâlâ anon-only; Tier 3 (redesign) app'ten yapılamaz; Studio CI güvenlik taraması                                                                            | MİTİGE                                            |
+
+### Doğrulama (bu oturum)
+
+- Vitrin: `tsc --noEmit` → EXIT:0 · `prettier --check .` → EXIT:0
+- Studio: `tsc --noEmit` → EXIT:0 · `eslint .` → EXIT:0 · `prettier --check .` → EXIT:0
+- CI workflow güvenlik incelemesi: statik `run:` komutları, `${{ github.event.* }}` kullanımı yok
+
+### Yapılamayanlar
+
+- **9I.5** Security Advisors raporu: Supabase DEV canlı değil (9B operasyon bekliyor)
+- **9I.7** Studio CI yeşil kanıtı: Studio henüz GitHub'a push edilmedi (K-E ayrı repo; kullanıcı `git init` + push yapacak)
+- **9J** Vercel deploy + cihaz testleri: Supabase DEV + Studio GitHub repo önkoşul
+
+---
+
 ## Faz 9 — 9C–9H KOD (2026-06-16, BUILD oturumu — devam)
 
 ### Yapılan iş

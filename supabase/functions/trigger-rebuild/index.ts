@@ -2,13 +2,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const COOLDOWN_MS = 5 * 60 * 1000; // 5 dakika
 
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
-
 function corsHeaders(origin: string | null): HeadersInit {
   const allowed = Deno.env.get("STUDIO_URL") ?? "";
   // Geliştirme ortamında localhost'a da izin ver
@@ -24,6 +17,13 @@ function corsHeaders(origin: string | null): HeadersInit {
   };
 }
 
+function jsonResponse(cors: HeadersInit, body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
   const cors = corsHeaders(origin);
@@ -33,16 +33,13 @@ Deno.serve(async (req) => {
   }
 
   if (req.method !== "POST") {
-    return json({ error: "Method not allowed" }, 405);
+    return jsonResponse(cors, { error: "Method not allowed" }, 405);
   }
 
   // JWT doğrulama
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
+    return jsonResponse(cors, { error: "Unauthorized" }, 401);
   }
 
   // Editör JWT ile Supabase client — is_editor() ve rate-limit sorgusu için
@@ -55,10 +52,7 @@ Deno.serve(async (req) => {
   // is_editor() kontrolü
   const { data: isEditor, error: editorErr } = await supabase.rpc("is_editor");
   if (editorErr || !isEditor) {
-    return new Response(JSON.stringify({ error: "Forbidden: is_editor() false" }), {
-      status: 403,
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
+    return jsonResponse(cors, { error: "Forbidden: is_editor() false" }, 403);
   }
 
   // Rate limit: son 5 dakika içinde rebuild var mı?
@@ -73,10 +67,7 @@ Deno.serve(async (req) => {
     const elapsed = Date.now() - new Date((lastRow as { triggered_at: string }).triggered_at).getTime();
     if (elapsed < COOLDOWN_MS) {
       const waitSec = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
-      return new Response(JSON.stringify({ error: `Rate limited. ${waitSec}s bekleyin.` }), {
-        status: 429,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
+      return jsonResponse(cors, { error: `Rate limited. ${waitSec}s bekleyin.` }, 429);
     }
   }
 
@@ -85,10 +76,7 @@ Deno.serve(async (req) => {
   const ghPat = Deno.env.get("GITHUB_PAT") ?? "";
 
   if (!ghRepo || !ghPat) {
-    return new Response(JSON.stringify({ error: "GitHub yapılandırması eksik." }), {
-      status: 500,
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
+    return jsonResponse(cors, { error: "GitHub yapilandirmasi eksik." }, 500);
   }
 
   const ghResp = await fetch(`https://api.github.com/repos/${ghRepo}/dispatches`, {
@@ -105,10 +93,7 @@ Deno.serve(async (req) => {
   if (!ghResp.ok) {
     const ghBody = await ghResp.text().catch(() => "");
     console.error("GitHub dispatch error", ghResp.status, ghBody);
-    return new Response(JSON.stringify({ error: "GitHub dispatch başarısız." }), {
-      status: 502,
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
+    return jsonResponse(cors, { error: "GitHub dispatch basarisiz." }, 502);
   }
 
   // rebuild_log'a service_role ile kayıt düş
@@ -121,8 +106,5 @@ Deno.serve(async (req) => {
   } = await supabase.auth.getUser();
   await serviceClient.from("rebuild_log").insert({ triggered_by: user?.id ?? null });
 
-  return new Response(JSON.stringify({ ok: true, message: "Rebuild tetiklendi. Vitrin 2-4 dakikada guncellenecek." }), {
-    status: 200,
-    headers: { ...cors, "Content-Type": "application/json" },
-  });
+  return jsonResponse(cors, { ok: true, message: "Rebuild tetiklendi. Vitrin 2-4 dakikada guncellenecek." });
 });
