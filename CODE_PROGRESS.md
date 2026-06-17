@@ -2,6 +2,32 @@
 
 ---
 
+## Faz 9 — 9B Supabase DEV Kurulum (2026-06-17, kullanıcı operasyonu)
+
+### Yapılan iş
+
+- Supabase DEV projesi açıldı: `pimkdvhvqrridssfwbyu` (Frankfurt/eu-central-1)
+- `supabase db push` → 12 migration sırayla uygulandı (0001→0012), "Finished supabase db push" kanıtı
+- product-images bucket + RLS policy (0012_storage_policies.sql migration ile otomatik)
+- Auth → Sign In / Up → "Allow new users to sign up" kapatıldı
+- 1 editör hesabı oluşturuldu (Authentication > Users > Create new user)
+- `app_editors` INSERT (id + email) → "Success. No rows returned" kanıtı
+- `.env.local` dolduruldu (NEXT_PUBLIC_SUPABASE_URL + ANON_KEY + SERVICE_ROLE_KEY)
+- `./run.sh` → `GET /tr 200 in 2.1s` kanıtı — vitrin Supabase'e canlı bağlandı
+- Vitrin + Studio repoları GitHub'a push edildi (github.com/egebarisacar)
+
+### Eksik / sonraya bırakılan
+
+- `./run.sh --seed` (kullanıcı şimdilik istemedi)
+- site-assets bucket (PLAN 9B.3'te var; 0012 migration'da yok — tema görseli gerekince)
+- Supabase MCP 9B.6 (opsiyonel, ileriye)
+
+### Sırada
+
+- **9J**: Studio Vercel deploy → `supabase functions deploy trigger-rebuild` → Mac + iPhone uçtan uca test → PLAN Faz 9 ana kutusu kanıtla
+
+---
+
 ## Faz 9 — 9K .md Senkronu (2026-06-16, BUILD oturumu)
 
 ### Yapılan iş
