@@ -13,7 +13,7 @@ Başlamadan oku: SKILL.md → PLAN.md (en üstteki işaretsiz faz) → CONTEXT.m
 ## Stack tuzakları (eğitim verisinden sık yanlış yapılanlar)
 
 - **Tailwind v4 CSS-first:** tema `app/globals.css` içinde `@import "tailwindcss"` + `@theme` bloğunda tanımlı; v3 `tailwind.config` content/extend kalıbına güvenme.
-- **next-intl v4:** 5 locale (tr/en/de/ru/uk), `localePrefix: 'always'`, kök `/` → `/tr`. Yeni locale eklemek = `proxy.ts` matcher + `generateStaticParams` + `messages/*.json` + `lib/preview/fixtures.ts` dörtlüsünü BİRLİKTE güncellemek.
+- **next-intl v4:** 5 locale (tr/en/de/ru/uk), `localePrefix: 'always'`, kök `/` → `/tr`. Yeni locale eklemek = `proxy.ts` matcher + `generateStaticParams` + `messages/*.json` ÜÇLÜSÜNÜ BİRLİKTE güncellemek. (`lib/preview/fixtures.ts` 2026-06-17'de DONDURULDU → kapsam dışı; bkz. PLAN Bölüm 18 "PREVIEW KURALI — DONDURULDU".)
 - **Statik export uyumu:** vitrin sayfalarında cookies / dynamic `searchParams` / sunucu-only API YOK; filtre/arama/sıralama client-side (`CollectionClient`).
 - **Next 16:** `middleware.ts` kaldırıldı → `proxy.ts` (Faz 6E'de taşındı). Next/Tailwind/next-intl API'lerini kullanmadan önce `node_modules/next/dist/docs/` ile doğrula.
 - **Node yalnız conda env `manavgat-butik`** (sistem node yok); kullanıcıya çıplak `npx`/`npm` komutu verme.

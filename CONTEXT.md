@@ -13,7 +13,7 @@ Manavgat'taki bir butik giyim mağazasının web vitrini. Müşteri sitede ürü
 ## 2. Çalışma Düzeni (DEĞİŞMEZ — detay: PLAN Bölüm 18 + .claude/skills/manavgat-butik-kurallari)
 
 - İki oturum modeli: planlama oturumu yalnız .md günceller; build oturumu ("Shop Project Builder", Sonnet) PLAN spec'lerini birebir uygular.
-- Kalıcı kurallar (PLAN Bölüm 18): run.sh/RUN_PREVIEW/README senkronu · PREVIEW senkronu (fixtures + çıkış kontrolü ./RUN_PREVIEW.sh) · yeni dil = matcher+staticParams+messages+fixtures dörtlüsü · hesap/anahtar envanteri (README tablosu) · **DÜRÜSTLÜK KURALI** (kanıtsız kutu işaretlenemez; yapılamayan iş "YAPILAMADI + neden") · **DETAYLI PLAN KURALI** (çok adım; her adımda dosya+eylem+gerekçe+doğrulama).
+- Kalıcı kurallar (PLAN Bölüm 18): run.sh/RUN_PREVIEW/README senkronu · **PREVIEW DONDURULDU (2026-06-17)** — fixtures artık senkron tutulmaz, yalnız yedek; çıkış kontrolü `./run.sh` (canlı) · yeni dil = matcher+staticParams+messages ÜÇLÜSÜ (fixtures kapsam dışı) · hesap/anahtar envanteri (README tablosu) · **DÜRÜSTLÜK KURALI** (kanıtsız kutu işaretlenemez; yapılamayan iş "YAPILAMADI + neden") · **DETAYLI PLAN KURALI** (çok adım; her adımda dosya+eylem+gerekçe+doğrulama).
 - Tasarım: emoji yasak; yalnız lucide-react; Playfair Display + Montserrat; palet bone/linen/sand/taupe/clay/charcoal/ink (+rust yalnız hata); AI-slop yasak; TR ek uyumu.
 - Kullanıcı: EgeB (go34rit@tum.de) — admin; macOS + conda (SİSTEM NODE YOK — node/npm/npx yalnız conda env 'manavgat-butik'; kullanıcıya asla çıplak npx komutu verme).
 
@@ -89,5 +89,5 @@ Shopier API api.shopier.com/v1 (Bearer PAT; POST /products → id+url) · DeepL 
 
 1. Bu dosya + PLAN.md Faz Takibi → en üstteki işaretsiz faz; spec'ine BİREBİR uy; kanıtsız kutu işaretleme (DÜRÜSTLÜK), planları çok adımlı yaz (DETAYLI PLAN).
 2. CONTEXT güncellemeleri KÜÇÜK ve hedefli edit'lerle yapılır (bölüm 8/9 satırları); dosyanın tamamı asla script'le yeniden üretilmez veya döngüyle append edilmez (2026-06-11 bozulma dersi).
-3. Bitişte: PLAN kutuları (kanıtla) + CODE_PROGRESS oturum kaydı + bu dosyanın 8-9. bölümleri + gerekiyorsa run scriptleri/README/fixtures senkronu.
+3. Bitişte: PLAN kutuları (kanıtla) + CODE_PROGRESS oturum kaydı + bu dosyanın 8-9. bölümleri + gerekiyorsa run scriptleri/README senkronu. (Preview fixtures senkronu 2026-06-17'de DONDURULDU — artık zorunlu değil.)
 4. Emoji yasağı, tasarım ve güvenlik değişmezleri (Bölüm 2) sorgusuz geçerli; sırlar asla repoya yazılmaz.

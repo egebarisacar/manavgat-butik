@@ -2,6 +2,26 @@
 
 ---
 
+## Seed görselleri + PREVIEW KURALI dondurma (2026-06-17, kullanıcı operasyonu)
+
+### Yapılan iş
+
+- **Seed görsel sorunu çözüldü:** `./run.sh --seed` ilk koşusunda "Görsel bulunamadı: legacy-static/assets/img/p1..p7.jpg — atlanıyor" → ürünlerin `images[]` boş kaldı. Kök neden: `scripts/seed.mts` görselleri yerel dosyalardan okuyup `product-images` bucket'ına yüklüyor; o dosyalar hiç indirilmemişti (klasörde sadece `download-images.sh`). Preview'da görüntü vardı çünkü `fixtures.ts` doğrudan Unsplash URL'leri kullanıyor.
+  - Çözüm: `legacy-static/assets/img/download-images.sh` çalıştırıldı → p1–p7 + hero/tile/editorial/about indi (hepsi <500KB JPEG, 5MB limiti altında). `./run.sh --seed` (conda env `manavgat-butik`, node v26.3.0) tekrar koştu → "Görsel bulunamadı" YOK, 7 ürün görselleriyle upsert edildi.
+  - **Kanıt:** DB'de 7 ürünün `images[]` dolu (her biri kendi bucket public URL'i); ilk görsel doğrudan çekildi → `HTTP 200 · image/jpeg · 170611b`. Bucket public erişim + anon RLS okuma çalışıyor.
+
+- **PREVIEW KURALI — DONDURULDU (kullanıcı kararı; 2026-06-10 kararının geri alınması):** Canlı Supabase DEV içerik+görsellerle çalıştığından, kullanıcı önizleme sürümünü artık güncellemek istemiyor; mevcut hali yedek olarak kalsın dedi. Aktif kural tanımları 6 yerde güncellendi (silinmedi, "DONDURULDU" + tarih + gerekçeyle çevrildi; geçmiş faz kayıtları tarihçe olarak korundu):
+  - `PLAN.md` Bölüm 18: "PREVIEW KURALI — DONDURULDU"; "YENİ DİL KURALI" dörtlü → üçlü (`lib/preview/fixtures.ts` kapsam dışı)
+  - `CLAUDE.md` kural 3, `.claude/skills/manavgat-butik-kurallari/SKILL.md` kural 4, `AGENTS.md` (yeni locale dörtlü → üçlü), `CONTEXT.md` §2 özet + §10 devralma satırı
+  - Sonuç: fixtures/RUN_PREVIEW mevcut halleriyle repoda yedek; şema/veri/dil değişiminde GÜNCELLENMEZ ve kabul kriteri değil. Build oturumlarının çıkış kontrolü artık `./run.sh` (canlı).
+
+### Not
+
+- Faz 9B'de "sonraya bırakılan" `./run.sh --seed` bu oturumda TAMAMLANDI (içerik + görseller canlı DB'de). site-assets bucket + Supabase MCP hâlâ sonraya.
+- Preview yedeği artık güncellenmediği için zamanla canlıdan sapar (dondurulmuş 2026-06-17 demo içeriği) — amaçlanan davranış.
+
+---
+
 ## Faz 9 — 9B Supabase DEV Kurulum (2026-06-17, kullanıcı operasyonu)
 
 ### Yapılan iş
