@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
       "X-GitHub-Api-Version": "2022-11-28",
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ event_type: "vitrin-rebuild" }),
+    body: JSON.stringify({ event_type: "content-updated" }),
   });
 
   if (!ghResp.ok) {

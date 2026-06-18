@@ -2,6 +2,21 @@
 
 ---
 
+## Vitrin GitHub Pages canlı + rebuild event-type fix (2026-06-18)
+
+### Yapılan iş
+
+- **Vitrin GitHub Pages'te CANLI:** `main` push'u deploy.yml'i tetikledi; ilk koşu `Error: supabaseUrl is required.` ile patladı. Kök neden kod değil, eksik CI secret'ları (yerelde `.env.local` ile build temiz; `.env.local` taşınınca CI ile birebir aynı hata üretildi). Kullanıcı GitHub'da ekledi: secrets `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY`, var `NEXT_PUBLIC_BASE_PATH=/manavgat-butik`, Pages source = GitHub Actions. Taze boş commit (`acaeaf6`) → Deploy #3 başarılı (1m18s).
+  - **Kanıt:** `https://egebarisacar.github.io/manavgat-butik/tr` → HTTP 200; 5 dil + hakkimizda/yasal hepsi 200; `_next` asset'leri `/manavgat-butik/` prefix'iyle (86 ref); ürün görselleri Supabase bucket URL'i ile gömülü, ilk görsel HTTP 200 image/jpeg.
+- **CodeQL + Semgrep FAIL (kasıtlı ertelendi):** private repo'da CodeQL code-scanning upload GHAS ister; Semgrep token'sız bulguları bloklar. Deploy'u etkilemiyor. Kullanıcı kararı: gerçek prod deploy kararına ertelendi (dokunulmadı).
+- **REBUILD EVENT-TYPE FIX:** `trigger-rebuild/index.ts` dispatch `event_type: "vitrin-rebuild"` gönderiyordu ama deploy.yml `repository_dispatch types: [content-updated]` dinliyor → Studio Publish vitrini yeniden derlemezdi. `content-updated`'e düzeltildi (index.ts:90). README mimari diyagramı + (bu) CODE_PROGRESS senkronlandı; `grep vitrin-rebuild` koddan temiz, üç olay referansı (iki Edge Fn + deploy.yml) artık `content-updated`.
+
+### Not
+
+- İki repo (vitrin Pages + Studio Vercel) AYRI kalır (K-E); git submodule/monorepo yok. Bağ: ortak Supabase (hazır) + Publish→rebuild zinciri (Faz 9J — `supabase functions deploy trigger-rebuild` + GITHUB_PAT/GITHUB_REPO/STUDIO_URL secret'ları gerekli, henüz yapılmadı).
+
+---
+
 ## Seed görselleri + PREVIEW KURALI dondurma (2026-06-17, kullanıcı operasyonu)
 
 ### Yapılan iş

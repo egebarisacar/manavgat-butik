@@ -194,7 +194,7 @@ Supabase Dashboard > Authentication'da iki hesap oluşturun (sign up disabled ol
 
 ```
 Vitrin (GitHub Pages) ← statik export build ← GitHub Actions (repository_dispatch)
-                              ↑ vitrin-rebuild         ↑ content-updated
+                              ↑ content-updated        ↑ content-updated
                        trigger-rebuild (Edge)    translate-content (Edge)
                               ↑                         ↑
                        Studio (Vercel PWA)       pg trigger (TR değişince)
