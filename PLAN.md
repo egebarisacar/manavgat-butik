@@ -25,7 +25,8 @@
 - [ ] Faz 6 — **KOD KALİTESİ + MARKA GÖRSELLERİ + CANLI KURULUM + PROXY TAŞIMASI (Bölüm 54-58):** 6A Prettier+plugin+Husky/lint-staged · 6B canvas-design favicon+OG+manifest (üretim 6B-entegrasyonu BLOKLAR) · 6C Supabase canlı kurulum (operasyon) · 6D Shopier doğrulama+MCP (PAT'e bağlı) · 6E middleware→proxy taşıması — **6A+6E+6B kod tamamlandı (6A/6E 2026-06-14; 6B görseller geldi + entegrasyon yapıldı 2026-06-14/15: app/icon.png + app/apple-icon.png + manifest.ts + openGraph.images; robots/sitemap/manifest force-static); kalan 6B kanıtı: `./run.sh --export` `<head>` link doğrulaması (6C'de .env.local dolunca). 6C/6D operasyon oturumu bekliyor**
 - [ ] Faz 7 — **ARAÇLAR + GÜVENLİK TARAMASI (Bölüm 59-61):** 7A güvenlik plugin/komut (security-guidance Cowork'te YOK→CLI; `.claude/claude-security-guidance.md`) · 7B üç repo (code-review=engineering plugini, superpowers seçici vendor, gstack şimdilik kurulmaz) · 7C güvenlik CI (npm audit→run.sh, Dependabot, CodeQL, Semgrep, RLS/Supabase advisors) — **7A.5+7C repo-build TAMAMLANDI 2026-06-15; kalan: 7B (operasyon/kullanıcı) + 7C GitHub Actions kanıtı (push sonrası) + 7C.6/RLS (Faz 6C ile)**
 - [x] Faz 8 — **ADMIN/OWNER MEKANİZMASININ KOMPLE KALDIRILMASI (2026-06-15):** Kullanıcı iki personel üyeliğinden (Admin+Owner) vazgeçti. Panel UI + API + auth/rol + RLS staff katmanı silindi; salt-okunur statik vitrin + anon Supabase okuma kaldı; içerik yönetimi yalnız service_role (Dashboard/seed). Kanıt: `.next` temizliği sonrası tsc/eslint sıfır, messages-audit 4×57. Detay: CODE_PROGRESS en üst oturum. Düzenleme arayüzünün yerine ne geleceği AÇIK (kullanıcı kararı).
-- [ ] Faz 9 — **MANAVGAT BUTİK STUDIO (içerik+tasarım yönetim app'i; Bölüm 62-73):** Faz 8'in halefi — sitenin içine gömülü admin yerine AYRI, mobil-öncelikli app (iPhone + Mac). **Kararlar SABİT (2026-06-16): K-A=PWA (Vite+React, "Ana Ekrana Ekle"→standalone, ücretsiz/kalıcı, kamera yok), K-B=Tier1+2, K-C=Aile B (Supabase BaaS), K-D=dev+prod, K-E=ayrı repo, K-F=Vercel.** Alt fazlar 9A-9K. Sır yalnız Edge Function; tasarım yalnız whitelist token (serbest HTML/CSS/JS yok); yazma yalnız `is_editor()` + nesne-düzeyi RLS. **Planlandı 2026-06-16; İNŞA BUILDER tarafından.**
+- [ ] Faz 9 — **MANAVGAT BUTİK STUDIO (içerik+tasarım yönetim app'i; Bölüm 62-73):** Faz 8'in halefi — sitenin içine gömülü admin yerine AYRI, mobil-öncelikli app (iPhone + Mac). **Kararlar SABİT (2026-06-16): K-A=PWA (Vite+React, "Ana Ekrana Ekle"→standalone, ücretsiz/kalıcı, kamera yok), K-B=Tier1+2, K-C=Aile B (Supabase BaaS), K-D=dev+prod, K-E=ayrı repo, K-F=Vercel.** Alt fazlar 9A-9K. Sır yalnız Edge Function; tasarım yalnız whitelist token (serbest HTML/CSS/JS yok); yazma yalnız `is_editor()` + nesne-düzeyi RLS. **9C-9K kod + 9B Supabase DEV + yerel çalışma TAMAM (2026-06-17/19); kalan: 9J Vercel deploy + iPhone standalone. Planlandı 2026-06-16; İNŞA BUILDER tarafından.**
+- [ ] Faz 10 — **STUDIO TASARIM GENİŞLETME (Bölüm 74-85):** K-B "Tier 2 (yapısal config)"in TAM uygulaması — bölüm sıra/görünürlük/varyant (`layout_config`), rol-bazlı kutu renkleri, tipografi/yoğunluk preset'leri, görsel değiştirme (`site-assets` bucket), tema preset'leri, taslak/önizleme + geri-al (rollback). **Değişmez: tasarım = whitelist token/şema; serbest HTML/CSS/JS YOK (62.3/#2); Tier 3 (keyfi redesign) hâlâ app dışı = kod+CI.** Vitrin statik export + anon okuma korunur; yayın yine trigger-rebuild. Alt fazlar 10A-10K. **Planlandı 2026-06-19; İNŞA BUILDER tarafından.**
 
 > **SÜPERSEDED NOTU (2026-06-15, Faz 8):** Bu dosyadaki admin/owner/personel auth, RLS `staff_role()`, rol matrisi ve panel spec'leri **artık geçerli değildir** — özellikle Bölüm 4 (RLS staff yazma politikaları), 5 (Hesaplar ve Rol Matrisi), 6 (Shopier senkron akışı/tetikleme), 8 (Admin Panel), 13 (admin-bağlı güvenlik maddeleri) ve 16/27'nin admin kurulum adımları. Güncel mimari: salt-okunur statik vitrin + anon Supabase okuma; yazma yalnız `service_role`. Veri şeması (Bölüm 3, profiles/user_role HARİÇ), i18n, çeviri pipeline ve statik export kuralları geçerliliğini korur. Tek gerçek güncel durum: CONTEXT.md §6/§8/§9 + CODE_PROGRESS en üst oturum.
 
@@ -2080,3 +2081,122 @@ Gerekçe (neden Aile B, neden Git-CMS değil): mevcut Supabase veri modeli + çe
 2. **9B** (Supabase DEV kurulum, operasyon) → **9C** (auth + editör RLS) → **9D** (tema token + vitrin tüketimi; BU REPO).
 3. **9E** (Studio PWA iskelet) → **9F** (içerik CRUD) → **9G** (tasarım editörü) → **9H** (önizleme + rebuild broker).
 4. **9I** (güvenlik sertleştirme) → **9J** (test/dağıtım) → **9K** (.md senkronu).
+
+---
+
+# FAZ 10 — STUDIO TASARIM GENİŞLETME (yapısal düzen + tema preset'leri + görseller + önizleme/geri-al)
+
+> Planlandı 2026-06-19 (planlama oturumu). Faz 9'da Tier 1 (renk/font) tasarım editörü kuruldu (`theme_tokens` + `ThemePage`). Faz 10, **K-B "Tier 2 (yapısal config)"i TAM uygular**: bölüm sıra/görünürlük/varyant, rol-bazlı kutu renkleri, yoğunluk/tipografi preset'leri, görsel değiştirme, tema preset'leri, taslak/önizleme + geri-al. **DEĞİŞMEZ (62.3/#2): tasarım = whitelist token/şema; serbest HTML/CSS/JS YOK. Tier 3 (keyfi/komple redesign) HÂLÂ app dışı = developer + code review + CI.** Vitrin statik export + anon okuma karakteri korunur; yayın yine `trigger-rebuild`. İnşa BUILDER'da; bu bölüm bağlayıcı spec'tir. Alt fazlar 10A-10K. Tüm kutular kanıtsız → işaretsiz (DÜRÜSTLÜK).
+
+## 74. Faz 10 — Mimari, Kapsam ve Değişmezler
+
+### 74.0 Mimari (config-driven, build-anı tüketim)
+
+```
+[Studio PWA: is_editor JWT] ─ yazma (RLS) ─▶ [Supabase]
+   theme_tokens (renk/font/spacing/radius/typography)
+   layout_config (bölüm sırası/görünürlük/varyant + renk-rol + density)
+   theme_presets (adlandırılmış tam görünüm anlık-görüntüleri)
+   site_images (key→Storage path; site-assets bucket)
+                                   │  "Yayınla" → trigger-rebuild (Edge) → GitHub Actions
+                                   ▼
+[Vitrin: statik export] build-anında config'i OKUR → bölümleri sıraya/varyanta göre render eder;
+   token'ları :root CSS değişkenine basar. Config yok/preview → DEFAULT (mevcut tasarım). Statik-export uyumlu.
+```
+
+### 74.1 Kapsam (NET — builder buna uyar)
+
+- **İÇERİDE:** (a) bölüm sırası + görünürlük + bölüm-başı varyant; (b) rol-bazlı kutu renkleri (bölüm→token); (c) yoğunluk + tipografi preset'leri (spacing/radius/typography); (d) site görselleri (hero/tile/editorial/about) yükleme+değiştirme; (e) tema preset'leri (kaydet/uygula/sil); (f) taslak vs yayınlı + app içi önizleme + geri-al (rollback).
+- **DIŞARIDA (bilinçli; gerekçe 74.2):** serbest HTML/CSS/JS, piksel-piksel taşıma; sıfırdan yeni bölüm/sayfa tipi; ziyaretçiye-özel/A-B tema; rastgele font yükleme; sayfa-bazlı (home dışı) config + mobil/masaüstü override (Faz 11 adayı); hover tonu otomatik türetme (Faz 11 adayı). Bunlar bu fazın kapsamı DEĞİL.
+
+### 74.2 Değişmez güvenlik ilkeleri (Faz 9 62.3 + ek)
+
+1. Tasarım = whitelist token/enum şeması; **ASLA serbest HTML/CSS/JS** (stored-XSS sınırı).
+2. **Üç katman doğrulama:** DB CHECK (allow-list) + Studio client zod + **vitrin runtime** (bilinmeyen key/variant/token → yok say/DEFAULT'a düş; markup/CSS'e dönüşecek serbest string asla basılmaz).
+3. Yazma yalnız `is_editor()` RLS; yeni tablolar `audit_log`'a (0011) eklenir → geri-al.
+4. Storage `site-assets`: jpg/png/webp allow-list, SVG YASAK, ≤5MB, dosya adı sanitizasyonu (client WebP+random ad).
+5. **PREVIEW DONDURULDU (2026-06-17):** `lib/preview/fixtures.ts` senkronu ZORUNLU DEĞİL; yeni vitrin sorguları DEFAULT fallback ile preview'da çalışır (fixture'a bağımlı olmaz).
+6. Yayın yine `trigger-rebuild` (rate-limit/debounce mevcut); broker değişmez.
+
+### 74.3 Veri sözleşmesi — allow-list'ler (builder BİREBİR uyar; DB CHECK + vitrin map buna dayanır)
+
+- **Bölüm key'leri:** `hero`, `category_tiles`, `collection`, `editorial`, `about_teaser`, `map`, `footer_cta`.
+- **Bölüm varyantları (key→izinli set):** `hero` ∈ {`full_image`,`split`,`minimal`}; `category_tiles` ∈ {`image`,`overlay`,`text`}; `collection` ∈ {`grid`,`list`}; `editorial` ∈ {`image_left`,`image_right`,`text_only`}; `about_teaser` ∈ {`band`,`hidden_inline`}; `map` ∈ {`embed`,`static`}; `footer_cta` ∈ {`shopier`,`shopier_whatsapp`}.
+- **Renk rolleri (bg/fg):** token adları {`bone`,`linen`,`sand`,`taupe`,`clay`,`charcoal`,`ink`} (rust HARİÇ — yalnız hata).
+- **Global düzen:** `density` ∈ {`airy`,`balanced`,`compact`}; `grid_cols` ∈ {2,3,4}; `card_style` ∈ {`bordered`,`borderless`,`overlay`}.
+- **Tipografi:** `heading_scale` ∈ {`sm`,`md`,`lg`}; `tracking` ∈ {`normal`,`wide`,`widest`}; `uppercase_labels` ∈ bool; `button_style` ∈ {`outline`,`solid`,`ghost`}; `font` whitelist (mevcut 0009 listesi).
+- **site_images key'leri:** `hero`, `tile_1`, `tile_2`, `tile_3`, `editorial`, `about`.
+
+## 75. Faz 10A — Veri modeli + allow-list doğrulama (migrations; BU REPO)
+
+- **10A.1** — Dosya: `supabase/migrations/0013_layout_config.sql` (YENİ). Eylem: `layout_config(id int pk default 1 check(id=1), sections jsonb not null, density text not null default 'balanced', grid_cols int not null default 3, card_style text not null default 'bordered', updated_at timestamptz)` + plpgsql doğrulayıcı `layout_sections_valid(jsonb)` (her eleman: key ∈ allow-list, variant ∈ key'in izinli seti, bg/fg ∈ renk token'ları, visible bool) + `check(layout_sections_valid(sections))` + `check(density in (...))/grid_cols in (2,3,4)/card_style in (...))`; anon SELECT + `for all using(is_editor())` RLS; `set_updated_at` trigger; **DEFAULT satır = mevcut tasarım sırası** (74.3 key'leri, hepsi visible, mevcut varyant/renkler). Gerekçe: yapısal düzen data-driven + allow-list ile XSS-güvenli (74.2/#1-2). Doğrulama: geçersiz key/variant/token INSERT reddedilir; `select * from layout_config` DEFAULT döner.
+- **10A.2** — Dosya: `supabase/migrations/0014_theme_typography.sql` (YENİ). Eylem: `alter table theme_tokens add column if not exists typography jsonb not null default '{...}'` + `all_typography_valid()` CHECK (heading_scale/tracking/button_style enum, uppercase_labels bool). Gerekçe: tipografi Tier 1 token'ı (mevcut theme_tokens'a oturur). Doğrulama: geçersiz typography reddedilir; mevcut DEFAULT geçerli.
+- **10A.3** — Dosya: `supabase/migrations/0015_theme_presets.sql` (YENİ). Eylem: `theme_presets(id uuid pk default gen_random_uuid(), name text not null, theme jsonb not null, layout jsonb not null, created_at)`; anon SELECT yok (yalnız editör) → `for all using(is_editor())` + `for select using(is_editor())`. Gerekçe: adlandırılmış görünüm anlık-görüntüleri (kaydet/uygula); vitrin preset'i okumaz (yalnız aktif theme/layout). Doğrulama: editör preset ekler/siler; anon SELECT boş/forbidden.
+- **10A.4** — Dosya: `supabase/migrations/0016_site_assets.sql` (YENİ). Eylem: `site-assets` bucket (file_size_limit=5MB, allowed_mime_types=jpeg/png/webp, **SVG yok**) + Storage policy (editör INSERT/DELETE, herkes SELECT) + `site_images(key text pk check(key in (...)), path text, updated_at)` (anon SELECT + is_editor write). Gerekçe: hero/tile/editorial/about görselleri (62.3/#4). Doğrulama: SVG/>5MB upload reddedilir; `site_images` key allow-list dışı reddedilir.
+- **10A.5** — Dosya: `supabase/migrations/0011_audit_log.sql` mantığını izleyen YENİ `0017_audit_extend.sql` (0011'i DEĞİŞTİRME — uygulanmış olabilir; yeni migration ekle). Eylem: `layout_config`, `theme_presets`, `site_images` tablolarına `audit_trigger()` AFTER trigger'ı bağla. Gerekçe: defacement/geri-al (5.2/#2). Doğrulama: layout değişimi `audit_log`'a düşer (old_data jsonb dolu).
+
+## 76. Faz 10B — Vitrin tüketimi (DEFAULT fallback + bölüm bileşenleri; BU REPO)
+
+- **10B.1** — Dosya: `lib/queries.ts`. Eylem: `LayoutConfig` tipi + `DEFAULT_LAYOUT` sabiti (mevcut tasarımın birebir karşılığı) + `getLayoutConfig()` (anon public client; satır yok/isPreview/hata → `DEFAULT_LAYOUT`). Gerekçe: config build-anında okunur, yoksa mevcut görünüm (regresyon yok). Doğrulama: `tsc` sıfır; preview'da DEFAULT döner.
+- **10B.2** — Dosya: `lib/queries.ts`. Eylem: `getSiteImages()` (key→public URL map; yok → boş/DEFAULT) + `getThemeTokens()`'a `typography` alanı. Gerekçe: görsel + tipografi tüketimi. Doğrulama: `tsc` sıfır.
+- **10B.3** — Dosya: `components/store/sections/` (YENİ klasör). Eylem: mevcut `app/[locale]/page.tsx` içeriğini **varyant-farkında** bölüm bileşenlerine çıkar: `Hero.tsx`, `CategoryTiles.tsx`, `CollectionSection.tsx`, `EditorialBand.tsx`, `AboutTeaser.tsx`, `MapBand.tsx`, `FooterCta.tsx`; her biri `variant` + `bg`/`fg` token prop'u alır; `CollectionClient` korunur. Gerekçe: config sırası/varyantı render edilebilsin; tek kaynak. Doğrulama: `tsc`/`eslint` sıfır; varsayılan varyantla görünüm aynı.
+- **10B.4** — Dosya: `app/[locale]/page.tsx`. Eylem: `getLayoutConfig()` sırasına göre bölümleri map'le (`SECTION_MAP[key]`); `visible=false` atla; **bilinmeyen key/variant → atla/DEFAULT** (74.2/#2). Gerekçe: data-driven düzen + güvenli fallback. Doğrulama: DEFAULT_LAYOUT ile mevcut sayfayla görsel parite; bir bölüm gizlenince/sıra değişince çıktı değişir.
+- **10B.5** — Dosya: `app/[locale]/layout.tsx` `buildThemeCSS()`. Eylem: spacing/radius/typography + `density` → `:root` CSS değişkenleri (hex regex + enum ikinci-katman doğrulama; geçersiz → DEFAULT). Gerekçe: Tailwind v4 `@theme` değişken sistemine oturur; statik-export uyumlu. Doğrulama: `STATIC_EXPORT=1` build çıktısında `<style>` token override görünür.
+- **10B.6** — Dosya: `lib/preview/fixtures.ts`. Eylem: (DONDURULDU — zorunlu değil) yalnız `tsc` kırılmaması için tip uyumu; senkron GEREKMEZ (74.2/#5). Gerekçe: PREVIEW KURALI dondurma. Doğrulama: `node scripts/messages-audit.mjs` etkilenmez; `tsc` sıfır.
+
+## 77. Faz 10C — Studio: Renk editörü + kontrast guard (STUDIO repo)
+
+- **10C.1** — Dosya: `src/pages/ThemePage.tsx` (mevcut) veya yeni `DesignPage.tsx`. Eylem: mevcut renk paleti editörünü "Tasarım" çok-sekmeli ekranın "Renkler" sekmesine taşı; hex + native picker korunur. Gerekçe: tek tasarım merkezi. Doğrulama: `tsc`/`eslint`/`prettier` sıfır.
+- **10C.2** — Eylem: **Kontrast guard** — seçilen bg/fg çiftleri için WCAG AA oranı hesapla; <4.5 (metin) ise görünür uyarı (rust yalnız uyarı metni; emoji yok, lucide `TriangleAlert`). Gerekçe: okunabilirlik + "AI slop" engeli (aklıma-gelmeyenler/#4). Doğrulama: kötü kombinasyon uyarı verir; kayıt engellenmez (yumuşak uyarı).
+
+## 78. Faz 10D — Studio: Tipografi + Yoğunluk (STUDIO repo)
+
+- **10D.1** — Eylem: "Tipografi" sekmesi — font (whitelist select; mevcut), `heading_scale`/`tracking`/`button_style` (select), `uppercase_labels` (toggle) → `theme_tokens.typography`. Doğrulama: client zod; geçersiz değer gönderilemez.
+- **10D.2** — Eylem: "Yoğunluk" — `density` (airy/balanced/compact) + `grid_cols` (2/3/4) + `card_style` → `layout_config`. Gerekçe: Tier 1/2 (74.1). Doğrulama: yazma sonrası `layout_config` güncel.
+
+## 79. Faz 10E — Studio: Düzen (bölüm sıra/görünürlük/varyant/renk-rol) (STUDIO repo)
+
+- **10E.1** — Eylem: "Düzen" sekmesi — bölüm listesi; her satır: yukarı/aşağı (sıra), görünürlük toggle, varyant select (key'in izinli setinden), bg/fg token select. Gerekçe: "neyin nerede olduğu" + kutu renkleri (kullanıcı talebi). Doğrulama: reorder/visible/variant değişiklikleri `layout_config.sections`'a yazılır (zod + key→variant allow-list client doğrulaması).
+- **10E.2** — Eylem: Sürükle-bırak YERİNE yukarı/aşağı butonları (mobil-öncelikli; iPhone'da güvenilir). Gerekçe: K-A=PWA mobil UX. Doğrulama: iPhone Safari'de sıra değişir.
+
+## 80. Faz 10F — Studio: Görseller (site-assets upload) (STUDIO repo)
+
+- **10F.1** — Eylem: "Görseller" sekmesi — site_images key'leri için yükleme (galeri/dosya seçici, kamera YOK; client WebP+resize, MIME/boyut kontrolü; `ProductFormPage` foto akışını yeniden kullan) → `site-assets` Storage → `site_images.path` upsert. Gerekçe: görsel değiştirme (74.1/d). Doğrulama: iPhone galerisinden görsel yüklenir; rebuild sonrası vitrinde görünür; SVG reddedilir.
+
+## 81. Faz 10G — Tema preset'leri (STUDIO repo)
+
+- **10G.1** — Eylem: "Preset'ler" sekmesi — mevcut theme+layout'u adla kaydet (`theme_presets` INSERT), listele, uygula (preset → theme_tokens + layout_config'e yaz), sil. Gerekçe: mevsimsel/adlandırılmış görünümler (aklıma-gelmeyenler/#1). Doğrulama: kaydet→uygula→aktif tasarım preset'e eşit; sil çalışır.
+
+## 82. Faz 10H — Taslak/Yayınla/Önizleme + Geri-al (STUDIO repo)
+
+- **10H.1** — Eylem: **Taslak vs Yayınlı** — değişiklikler önce app-yerel "taslak" state'inde; "Yayınla" basılınca `theme_tokens`/`layout_config`/`site_images` yazılır + `trigger-rebuild` çağrılır. Gerekçe: canlı siteyi denemelerden ayır (9H paritesi). Doğrulama: taslakta değişiklik canlıya gitmez; Yayınla sonrası rebuild tetiklenir.
+- **10H.2** — Eylem: **App içi önizleme** — taslak theme+layout ile vitrin benzeri önizleme (bölüm sırası/renk/varyant) render. Gerekçe: rebuild gecikmesini UX'te gizle (9H.1). Doğrulama: önizleme taslak değişimini anında yansıtır.
+- **10H.3** — Eylem: **Geri-al** — `audit_log` (0011/0017) `old_data`'sından son tasarımı geri yükle (veya preset'e dön). Gerekçe: defacement/hata kurtarma (aklıma-gelmeyenler/#3). Doğrulama: değişiklik sonrası "Geri Al" önceki tasarımı yazar.
+
+## 83. Faz 10I — Güvenlik sertleştirme + tehdit tablosu (HER İKİ repo)
+
+- **10I.1** — Eylem: Tüm yeni yazma yollarında client zod + allow-list; vitrin runtime doğrulaması (bilinmeyen → DEFAULT). Doğrulama: kötücül enum/token gönderimi DB CHECK + vitrin map ile etkisiz.
+- **10I.2** — Dosya: `.claude/claude-security-guidance.md` (vitrin). Eylem: "tasarım config genişledi (layout_config/theme_presets/site_images); hâlâ whitelist token, serbest kod yok; üç katman doğrulama" notu. Doğrulama: dosyada `layout_config` geçer; emoji yok.
+- **10I.3** — Eylem: 5.2 tehdit tablosunu (XSS/defacement/sır/upload/BOLA/rebuild) Faz 10 yüzeyiyle yeniden doğrula; sonuç CODE_PROGRESS. Doğrulama: her satır "mitige" kanıtı.
+
+## 84. Faz 10J — Test + doğrulama (HER İKİ repo)
+
+- **10J.1** — Vitrin: `npx tsc --noEmit` sıfır · `npx eslint .` sıfır · `npx prettier --check .` temiz · `node scripts/messages-audit.mjs` OK · `./run.sh --export` → `<head>` token `<style>` + bölüm sırası DEFAULT ile parite. (node yalnız conda env `manavgat-butik`.)
+- **10J.2** — Studio: `tsc`/`eslint`/`prettier` sıfır · `npm run build` yeşil.
+- **10J.3** — RLS/uçtan uca smoke (editör JWT, anon değil): `layout_config` UPDATE → 200; anon UPDATE → reddedilir; geçersiz variant → DB CHECK reddeder; `site-assets` SVG upload reddedilir. Kanıt CODE_PROGRESS'e.
+- **10J.4** — `design:accessibility-review` (Studio tasarım ekranı) + kontrast guard manuel doğrulaması. Doğrulama: a11y raporu.
+
+## 85. Faz 10K — Dokümantasyon + .md senkronu (EN SON)
+
+- **10K.1** — Eylem: PLAN Faz 10 kutuları (KANITLA) + Faz Takibi; CONTEXT §5 (dosya haritası: yeni migration/tablolar/bölüm bileşenleri) + §6 (veri modeli) + §8/§9; CODE_PROGRESS oturum kaydı; README (Studio "Tasarım" yetenekleri + `site-assets` bucket + migration 0013-0017 sırası); Studio README. Gerekçe: kayıt dosyaları + Bölüm 18 + büyük .md disiplini (hedefli edit). Doğrulama: `prettier --check .` temiz; envanter tutarlı. (Yeni hesap/anahtar YOK → README "Hesaplar" tablosu değişmez; `site-assets` mevcut Supabase'te.)
+
+## Faz 10 — Uygulama Sırası
+
+1. **10A** (migrations; BU REPO) → **10B** (vitrin tüketimi + DEFAULT + bölüm bileşenleri; BU REPO). Önce backend+vitrin DEFAULT'la regresyonsuz olmalı.
+2. **10C/10D/10E/10F/10G** (Studio sekmeleri: renk+kontrast, tipografi/yoğunluk, düzen, görseller, preset'ler).
+3. **10H** (taslak/yayınla/önizleme/geri-al) → **10I** (güvenlik+tehdit) → **10J** (test) → **10K** (.md senkronu, EN SON).
+4. **Önkoşul:** Faz 9B Supabase DEV (TAMAM) + Faz 9 Studio iskeleti (TAMAM). Yeni migration'lar `supabase db push` ile DEV'e uygulanır (kullanıcı operasyonu, 10A sonrası).
+
+## Faz 10 — Builder Başlatma Komutu
+
+> "PLAN.md'yi oku. **Faz 10 — Studio Tasarım Genişletme**'yi Bölüm 74-85 spec'lerine BİREBİR uyarak uygula. Sıra: 10A (migrations 0013-0017) → 10B (vitrin: `getLayoutConfig`/`getSiteImages` + `DEFAULT_LAYOUT` + `components/store/sections/` refactor + `page.tsx` config-render + `buildThemeCSS` genişletme; DEFAULT ile görsel parite ZORUNLU) → 10C-10G (Studio: Renk+kontrast guard, Tipografi/Yoğunluk, Düzen sıra/görünürlük/varyant/renk-rol, Görseller `site-assets`, Tema preset'leri) → 10H (taslak/yayınla/önizleme/geri-al) → 10I (güvenlik + 5.2 tehdit tablosu) → 10J (test) → 10K (.md senkronu). DEĞİŞMEZLER: tasarım = whitelist token/şema, **serbest HTML/CSS/JS YOK**; üç katman doğrulama (DB CHECK + client zod + vitrin runtime fallback); yazma yalnız `is_editor()`; SVG yasak/≤5MB; vitrin statik-export + anon okuma; emoji yasak, yalnız lucide-react, Playfair+Montserrat, palet (rust yalnız hata); node yalnız conda env `manavgat-butik`. PREVIEW DONDURULDU → fixtures senkronu zorunlu değil (DEFAULT fallback). DÜRÜSTLÜK: kanıtsız kutu işaretleme; kanıtı (komut çıktısı/RLS smoke/statik export) CODE_PROGRESS.md'ye yaz; yapılamayan 'YAPILAMADI + neden'. Bitişte PLAN kutuları + CODE_PROGRESS + CONTEXT §5/§6/§8/§9 + README üçlüsünü güncelle."

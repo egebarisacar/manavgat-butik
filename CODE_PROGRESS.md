@@ -2,6 +2,43 @@
 
 ---
 
+## Faz 10 PLANLAMA — Studio Tasarım Genişletme (2026-06-19, planlama oturumu)
+
+### Bağlam ve karar
+
+Kullanıcı, Studio'da "genel dizayn hakimiyeti" istedi: neyin nerede olduğu (bölüm sırası/görünürlük), kutu renkleri, sayfa düzeni, genel görünüm. Bu, Faz 9'da kurulan Tier 1 (renk/font) editörünün ötesi — K-B "Tier 2 (yapısal config)"in tam uygulaması. **Planlama oturumu: yalnız .md işlendi; inşa BUILDER'da (iki-oturum modeli + kullanıcı şartı).**
+
+### Sınır analizi (kullanıcıya sunuldu)
+
+İki sert sınır kapsamı belirledi: (1) vitrin statik export → değişiklik yayınla→rebuild ile görünür (app içi önizleme anlık olabilir); (2) güvenlik değişmezi 62.3/#2 → tasarım = whitelist token/şema, serbest HTML/CSS/JS YOK (stored-XSS). Sonuç: Webflow/Wix gibi serbest sürükle-bırak DEĞİL; ama zengin yapısal-config ile "dizayn hakimiyeti"nin büyük kısmı güvenle verilebilir.
+
+### Planlanan kapsam (PLAN Bölüm 74-85, alt fazlar 10A-10K)
+
+- **10A migrations:** `layout_config` (bölüm sıra/görünürlük/varyant + renk-rol + density; allow-list DB CHECK) · theme_tokens `typography` · `theme_presets` · `site-assets` bucket + `site_images` · audit genişletme (0013-0017).
+- **10B vitrin:** `getLayoutConfig`/`getSiteImages` + `DEFAULT_LAYOUT` (regresyonsuz) + `components/store/sections/` varyant bileşenleri + `page.tsx` config-render + `buildThemeCSS` genişletme. Bilinmeyen key/variant → fallback.
+- **10C-10G Studio:** Renk + kontrast guard · Tipografi/Yoğunluk · Düzen (sıra/görünürlük/varyant/renk-rol) · Görseller (site-assets) · Tema preset'leri.
+- **10H** taslak/yayınla/önizleme/geri-al · **10I** güvenlik + 5.2 tehdit tablosu · **10J** test · **10K** .md senkronu.
+
+### Planlanmayanlar (bilinçli; gerekçe)
+
+- Serbest HTML/CSS/JS, piksel-piksel taşıma → 62.3/#2 (XSS sınırı).
+- Sıfırdan yeni bölüm/sayfa tipi → Tier 3 = kod + code review + CI, app dışı.
+- Sayfa-bazlı (home dışı) config + mobil/masaüstü override → Faz 11 adayı (kapsam kontrolü).
+- Hover tonu otomatik türetme → Faz 11 adayı.
+- Ziyaretçiye-özel/A-B tema, rastgele font yükleme → statik/güvenlik nedeniyle imkânsız/dışarıda.
+
+### .md güncellemeleri (bu oturum)
+
+- **PLAN.md:** Faz Takibi'ne Faz 10 satırı; Bölüm 74-85 tam spec (DETAYLI PLAN formatı: her adımda dosya+eylem+gerekçe+doğrulama) + Uygulama Sırası + Builder başlatma komutu.
+- **CONTEXT.md:** üst tarih; §8 item 0.7 (planlandı); §9 item 0b (BUILD sırada).
+- **CODE_PROGRESS.md:** bu kayıt.
+
+### Not
+
+- Yeni hesap/anahtar YOK → README "Hesaplar" tablosu değişmez; `site-assets` mevcut Supabase projesinde. run.sh/RUN_PREVIEW çalıştırma akışı değişmiyor → script senkronu gerekmez. PREVIEW DONDURULDU → fixtures senkronu zorunlu değil (vitrin DEFAULT fallback).
+
+---
+
 ## Studio yerel çalıştırma onarımı + editör hesabı (2026-06-19)
 
 ### Bağlam
