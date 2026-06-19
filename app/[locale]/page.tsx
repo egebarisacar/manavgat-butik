@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import {
   getAllActiveProducts,
@@ -8,11 +6,20 @@ import {
   getActiveFilters,
   getActiveSortOptions,
   getStoreSettings,
+  getLayoutConfig,
+  getSiteImages,
+  type SectionKey,
 } from "@/lib/queries";
 import { tContent } from "@/lib/i18n-content";
 import { safeJsonLd } from "@/lib/json-ld";
-import { CollectionClient } from "@/components/store/CollectionClient";
 import { routing } from "@/i18n/routing";
+import { Hero } from "@/components/store/sections/Hero";
+import { CategoryTiles } from "@/components/store/sections/CategoryTiles";
+import { CollectionSection } from "@/components/store/sections/CollectionSection";
+import { EditorialBand } from "@/components/store/sections/EditorialBand";
+import { AboutTeaser } from "@/components/store/sections/AboutTeaser";
+import { MapBand } from "@/components/store/sections/MapBand";
+import { FooterCta } from "@/components/store/sections/FooterCta";
 
 // Static export compatibility: no searchParams in RSC.
 // All data fetched once; CollectionClient handles filtering client-side. (Bölüm 23/2)
@@ -63,13 +70,16 @@ export default async function StorefrontPage({ params }: PageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
-  const [categories, filters, sortOptions, products, settings] = await Promise.all([
-    getActiveCategories(),
-    getActiveFilters(),
-    getActiveSortOptions(),
-    getAllActiveProducts(),
-    getStoreSettings(),
-  ]);
+  const [categories, filters, sortOptions, products, settings, layoutConfig, siteImages] =
+    await Promise.all([
+      getActiveCategories(),
+      getActiveFilters(),
+      getActiveSortOptions(),
+      getAllActiveProducts(),
+      getStoreSettings(),
+      getLayoutConfig(),
+      getSiteImages(),
+    ]);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://manavgatbutik.com";
 
@@ -113,6 +123,100 @@ export default async function StorefrontPage({ params }: PageProps) {
     })),
   };
 
+  // Bölümleri sırala + görünmezleri atla; bilinmeyen key → atla (74.2/#2)
+  const sorted = [...layoutConfig.sections]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .filter((s) => s.visible);
+
+  const tileImages = {
+    tile_1: siteImages.tile_1,
+    tile_2: siteImages.tile_2,
+    tile_3: siteImages.tile_3,
+  } as Record<string, string | undefined>;
+
+  type SectionRenderer = (
+    key: SectionKey,
+    variant: string,
+    bg: Parameters<typeof Hero>["0"]["bg"],
+    fg: Parameters<typeof Hero>["0"]["fg"],
+  ) => React.ReactNode;
+
+  const SECTION_MAP: Partial<Record<SectionKey, SectionRenderer>> = {
+    hero: (_k, variant, bg, fg) => (
+      <Hero
+        key="hero"
+        variant={variant}
+        bg={bg}
+        fg={fg}
+        imageUrl={siteImages.hero}
+        eyebrow={t("hero.eyebrow")}
+        title={t("hero.title")}
+        sub={t("hero.sub")}
+      />
+    ),
+    category_tiles: (_k, variant, bg, fg) => (
+      <CategoryTiles
+        key="category_tiles"
+        variant={variant}
+        bg={bg}
+        fg={fg}
+        categories={categories}
+        locale={locale}
+        tileImages={tileImages as Record<string, string>}
+      />
+    ),
+    collection: (_k, _variant, bg, fg) => (
+      <CollectionSection
+        key="collection"
+        bg={bg}
+        fg={fg}
+        locale={locale}
+        products={products}
+        categories={categories}
+        filters={filters}
+        sortOptions={sortOptions}
+        title={t("shop.title")}
+      />
+    ),
+    editorial: (_k, variant, bg, fg) => (
+      <EditorialBand
+        key="editorial"
+        variant={variant}
+        bg={bg}
+        fg={fg}
+        imageUrl={siteImages.editorial}
+        eyebrow={t("editorial.eyebrow")}
+        title={t("editorial.title")}
+        text={t("editorial.text")}
+        cta={t("editorial.cta")}
+      />
+    ),
+    about_teaser: (_k, variant, bg, fg) => (
+      <AboutTeaser
+        key="about_teaser"
+        variant={variant}
+        bg={bg}
+        fg={fg}
+        imageUrl={siteImages.about}
+        locale={locale}
+      />
+    ),
+    map: (_k, variant, bg, fg) => (
+      <MapBand key="map" variant={variant} bg={bg} fg={fg} address={settings?.address} />
+    ),
+    footer_cta: (_k, variant, bg, fg) => (
+      <FooterCta
+        key="footer_cta"
+        variant={variant}
+        bg={bg}
+        fg={fg}
+        shopierUrl={settings?.shopier_store_url}
+        whatsappNumber={settings?.whatsapp_number}
+        ctaLabel={t("shop.cta")}
+      />
+    ),
+  };
+
   return (
     <>
       <script
@@ -123,70 +227,11 @@ export default async function StorefrontPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
       />
-
-      {/* Hero */}
-      <section className="bg-charcoal relative flex h-[80vh] min-h-[520px] items-end overflow-hidden">
-        <div className="from-charcoal/20 to-charcoal/80 absolute inset-0 z-10 bg-gradient-to-b" />
-        <div className="relative z-20 mx-auto w-full max-w-7xl px-6 pb-16">
-          <p className="tracking-widest2 text-bone/60 mb-4 text-xs uppercase">
-            {t("hero.eyebrow")}
-          </p>
-          <h1 className="font-display text-bone mb-4 text-5xl leading-none md:text-7xl">
-            {t("hero.title")}
-          </h1>
-          <p className="text-bone/70 max-w-md text-base">{t("hero.sub")}</p>
-        </div>
-      </section>
-
-      {/* Category tiles */}
-      <section className="mx-auto max-w-7xl px-6 py-16">
-        <div className="grid grid-cols-3 gap-4">
-          {categories.slice(0, 3).map((cat) => (
-            <Link
-              key={cat.id}
-              href={`?category=${cat.slug}#koleksiyon`}
-              className="bg-linen group relative flex aspect-[4/5] items-end overflow-hidden p-6"
-            >
-              <div className="bg-ink/20 group-hover:bg-ink/30 absolute inset-0 transition-colors" />
-              <span className="font-display text-bone relative z-10 text-xl">
-                {tContent(cat.name, locale)}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Collection — client component owns all filter/search/sort state */}
-      <section id="koleksiyon" className="mx-auto max-w-7xl px-6 pb-24">
-        <h2 className="font-display text-ink mb-8 text-3xl">{t("shop.title")}</h2>
-
-        <Suspense>
-          <CollectionClient
-            locale={locale}
-            products={products as Parameters<typeof CollectionClient>[0]["products"]}
-            categories={categories}
-            filters={filters as Parameters<typeof CollectionClient>[0]["filters"]}
-            sortOptions={sortOptions}
-          />
-        </Suspense>
-      </section>
-
-      {/* Editorial band */}
-      <section className="bg-linen px-6 py-24 text-center">
-        <p className="tracking-widest2 text-taupe mb-6 text-xs uppercase">
-          {t("editorial.eyebrow")}
-        </p>
-        <h2 className="font-display text-ink mx-auto mb-6 max-w-2xl text-4xl leading-snug md:text-5xl">
-          {t("editorial.title")}
-        </h2>
-        <p className="text-charcoal/70 mx-auto mb-10 max-w-lg">{t("editorial.text")}</p>
-        <a
-          href="#koleksiyon"
-          className="text-ink border-ink/40 hover:border-ink inline-flex items-center gap-2 border-b pb-0.5 text-xs tracking-widest uppercase transition-colors"
-        >
-          {t("editorial.cta")}
-        </a>
-      </section>
+      {sorted.map((sec) => {
+        const renderer = SECTION_MAP[sec.key];
+        if (!renderer) return null;
+        return renderer(sec.key, sec.variant, sec.bg, sec.fg);
+      })}
     </>
   );
 }

@@ -83,12 +83,18 @@ export async function getSiteContent(key: string): Promise<any | null> {
   return data;
 }
 
-// Theme tokens for Tier 1/2 design editor (Faz 9D)
+// Theme tokens for Tier 1/2 design editor (Faz 9D + Faz 10)
 export type ThemeTokens = {
   colors: Record<string, string>;
   fonts: Record<string, string>;
   spacing: Record<string, string>;
   radius: Record<string, string>;
+  typography?: {
+    heading_scale?: "sm" | "md" | "lg";
+    tracking?: "normal" | "wide" | "widest";
+    uppercase_labels?: "true" | "false";
+    button_style?: "outline" | "solid" | "ghost";
+  };
 };
 
 export async function getThemeTokens(): Promise<ThemeTokens | null> {
@@ -96,10 +102,171 @@ export async function getThemeTokens(): Promise<ThemeTokens | null> {
   const sb = createPublicClient();
   const { data } = await sb
     .from("theme_tokens")
-    .select("colors,fonts,spacing,radius")
+    .select("colors,fonts,spacing,radius,typography")
     .eq("id", 1)
     .maybeSingle();
   return (data as ThemeTokens | null) ?? null;
+}
+
+// ── Layout config (Faz 10A/10B) ─────────────────────────────────────────
+
+export type SectionKey =
+  | "hero"
+  | "category_tiles"
+  | "collection"
+  | "editorial"
+  | "about_teaser"
+  | "map"
+  | "footer_cta";
+
+export type ColorRole = "bone" | "linen" | "sand" | "taupe" | "clay" | "charcoal" | "ink";
+
+export interface SectionConfig {
+  key: SectionKey;
+  variant: string;
+  visible: boolean;
+  bg: ColorRole;
+  fg: ColorRole;
+  sort_order: number;
+}
+
+export interface LayoutConfig {
+  sections: SectionConfig[];
+  density: "airy" | "balanced" | "compact";
+  grid_cols: 2 | 3 | 4;
+  card_style: "bordered" | "borderless" | "overlay";
+}
+
+// Mevcut tasarımın birebir karşılığı — DB'den config gelmezse bu kullanılır.
+export const DEFAULT_LAYOUT: LayoutConfig = {
+  sections: [
+    {
+      key: "hero",
+      variant: "full_image",
+      visible: true,
+      bg: "charcoal",
+      fg: "bone",
+      sort_order: 1,
+    },
+    {
+      key: "category_tiles",
+      variant: "image",
+      visible: true,
+      bg: "linen",
+      fg: "ink",
+      sort_order: 2,
+    },
+    { key: "collection", variant: "grid", visible: true, bg: "bone", fg: "ink", sort_order: 3 },
+    {
+      key: "editorial",
+      variant: "text_only",
+      visible: true,
+      bg: "linen",
+      fg: "ink",
+      sort_order: 4,
+    },
+    { key: "about_teaser", variant: "band", visible: false, bg: "linen", fg: "ink", sort_order: 5 },
+    { key: "map", variant: "embed", visible: false, bg: "bone", fg: "ink", sort_order: 6 },
+    { key: "footer_cta", variant: "shopier", visible: false, bg: "bone", fg: "ink", sort_order: 7 },
+  ],
+  density: "balanced",
+  grid_cols: 3,
+  card_style: "bordered",
+};
+
+const VALID_SECTION_KEYS = new Set<string>([
+  "hero",
+  "category_tiles",
+  "collection",
+  "editorial",
+  "about_teaser",
+  "map",
+  "footer_cta",
+]);
+const VALID_COLOR_ROLES = new Set<string>([
+  "bone",
+  "linen",
+  "sand",
+  "taupe",
+  "clay",
+  "charcoal",
+  "ink",
+]);
+
+function sanitizeLayoutConfig(raw: unknown): LayoutConfig {
+  if (!raw || typeof raw !== "object") return DEFAULT_LAYOUT;
+  const r = raw as Record<string, unknown>;
+  const sections: SectionConfig[] = [];
+  if (Array.isArray(r.sections)) {
+    for (const s of r.sections as unknown[]) {
+      if (!s || typeof s !== "object") continue;
+      const sec = s as Record<string, unknown>;
+      const key = String(sec.key ?? "");
+      if (!VALID_SECTION_KEYS.has(key)) continue;
+      const bg = VALID_COLOR_ROLES.has(String(sec.bg ?? "")) ? (sec.bg as ColorRole) : "bone";
+      const fg = VALID_COLOR_ROLES.has(String(sec.fg ?? "")) ? (sec.fg as ColorRole) : "ink";
+      sections.push({
+        key: key as SectionKey,
+        variant: String(sec.variant ?? ""),
+        visible: sec.visible !== false,
+        bg,
+        fg,
+        sort_order: Number(sec.sort_order ?? 0),
+      });
+    }
+  }
+  const density = ["airy", "balanced", "compact"].includes(String(r.density ?? ""))
+    ? (r.density as LayoutConfig["density"])
+    : "balanced";
+  const gridCols = [2, 3, 4].includes(Number(r.grid_cols)) ? (Number(r.grid_cols) as 2 | 3 | 4) : 3;
+  const cardStyle = ["bordered", "borderless", "overlay"].includes(String(r.card_style ?? ""))
+    ? (r.card_style as LayoutConfig["card_style"])
+    : "bordered";
+  return {
+    sections: sections.length ? sections : DEFAULT_LAYOUT.sections,
+    density,
+    grid_cols: gridCols,
+    card_style: cardStyle,
+  };
+}
+
+export async function getLayoutConfig(): Promise<LayoutConfig> {
+  if (isPreview) return DEFAULT_LAYOUT;
+  try {
+    const sb = createPublicClient();
+    const { data } = await sb
+      .from("layout_config")
+      .select("sections,density,grid_cols,card_style")
+      .eq("id", 1)
+      .maybeSingle();
+    if (!data) return DEFAULT_LAYOUT;
+    return sanitizeLayoutConfig(data);
+  } catch {
+    return DEFAULT_LAYOUT;
+  }
+}
+
+// ── Site images (Faz 10A/10B) ─────────────────────────────────────────────
+
+export type SiteImageKey = "hero" | "tile_1" | "tile_2" | "tile_3" | "editorial" | "about";
+
+export async function getSiteImages(): Promise<Partial<Record<SiteImageKey, string>>> {
+  if (isPreview) return {};
+  try {
+    const sb = createPublicClient();
+    const { data } = await sb.from("site_images").select("key,path");
+    if (!data) return {};
+    const out: Partial<Record<SiteImageKey, string>> = {};
+    const sb2 = createPublicClient();
+    for (const row of data as { key: string; path: string | null }[]) {
+      if (!row.path) continue;
+      const { data: urlData } = sb2.storage.from("site-assets").getPublicUrl(row.path);
+      if (urlData?.publicUrl) out[row.key as SiteImageKey] = urlData.publicUrl;
+    }
+    return out;
+  } catch {
+    return {};
+  }
 }
 
 // Returns a map of key → site_content row for multiple keys

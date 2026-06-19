@@ -51,6 +51,12 @@ export function Header({ locale, shopierUrl, categories = [] }: HeaderProps) {
   // getPathname: '/' ve '/hakkimizda' için locale'e göre çevrilmiş yol üretir;
   // diğer sayfalar için /<locale>/pathname kurgusu kullanılır.
   const switchLocale = (l: Locale) => {
+    // Kullanıcı tercihi localStorage'a kaydet → geo-IP'yi ez (86.1/#1)
+    try {
+      localStorage.setItem("mb_locale_pref", l);
+    } catch {
+      /* ignore */
+    }
     const query = Object.fromEntries(searchParams.entries());
     const qs = new URLSearchParams(query).toString();
     const base = (KNOWN_PATHNAMES as string[]).includes(pathname)

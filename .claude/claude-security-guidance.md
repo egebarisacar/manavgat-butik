@@ -25,3 +25,15 @@ Sırlar koda, .md dokümanına veya statik export çıktısına gömülmez. Yaln
 ## 5. Statik export uyumu ve çıktı kaçışı
 
 Vitrin sayfaları statik export uyumludur: `cookies()`, dinamik `searchParams` veya sunucu-only API vitrin (`app/[locale]/**`) sayfalarında kullanılmaz; filtre/arama/sıralama `CollectionClient` içinde client-side'dır. Kullanıcı/owner girdisinin (ürün adı, adres, JSON-LD) `dangerouslySetInnerHTML` ile sanitize edilmeden basılması bulgudur; JSON-LD daima `lib/json-ld.ts` içindeki `safeJsonLd()` ile kaçışlanır (`</script>` breakout önlenir). Vitrine geri bir form/yazma yüzeyi eklenirse girdi doğrulaması (şema/sanitizasyon) zorunludur.
+
+## 6. Tasarım konfigürasyonu güvenliği (Faz 10 — üç katman)
+
+`layout_config`, `theme_tokens`, `theme_presets`, `site_images` tablolarına yazma yalnız `is_editor()` RLS politikasıyla korunur; anon okuma `layout_config` ve `site_images` için açıktır, `theme_presets` için kapalıdır. Tüm DB'den gelen tasarım değerleri üç katmanlı doğrulamadan geçer:
+
+1. **DB CHECK** (`layout_sections_valid()`, `all_typography_valid()`) — plpgsql allow-list; bilinmeyen anahtar veya varyant REDDEDER.
+2. **Studio client Zod** (`TypographySchema` vb.) — kaydetmeden önce client tarafında doğrular.
+3. **Vitrin runtime `sanitizeLayoutConfig()`** — `lib/queries.ts`'de: bilinmeyen section key düşürülür, geçersiz color role `bone`/`ink` varsayılanına düşer, bilinmeyen density/grid_cols/card_style varsayılana döner. `buildThemeCSS()` color/font değerlerini regex allow-list ile süzer (`/^#[0-9a-fA-F]{6}$/`, `/^[a-zA-Z\s]+$/`) ve yalnız `DEFAULT_LAYOUT` allow-list map'lerindeki token adlarına CSS değişkeni üretir.
+
+SVG yüklemeleri YASAKTIR; `site-assets` bucket'ı `image/jpeg,image/png,image/webp` MIME allow-list ve 5 MB üst sınırı uygular; `fileToWebP()` canvas dönüşümü metadata'yı siler ve rastgele dosya adı atar. `theme_presets` anon SELECT politikası yoktur (editör-only). `audit_trigger()` `layout_config`, `theme_presets`, `site_images` tablolarına bağlıdır; `old_data` rollback için saklanır. Studio'da rollback yalnız `is_editor()` ile çağrılabilir.
+
+Coğrafi dil yönlendirmesi (Faz 11) client-side `useEffect` içindedir; GitHub Pages statik sunucusu IP okuyamaz. ipwho.is'e yalnız ülke kodu sorgulanır (`?fields=country_code`); `AbortSignal.timeout(1500)` ile zaman aşımı sınırlanır; localStorage tercih kontrolü önce yapılır (kullanıcı tercihi geo-IP'yi ezer). Yeni bir dış API entegrasyonu eklenmeden önce KVKK/gizlilik metninin güncellenmesi ve servisin README envanter tablosuna eklenmesi ZORUNLUDUR.

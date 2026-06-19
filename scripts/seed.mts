@@ -288,7 +288,7 @@ async function seedStoreSettings() {
     {
       id: 1,
       shopier_store_url: "",
-      phone: "+90 XXX XXX XX XX",
+      phone: "+90 551 276 02 07",
       address: "Kumköy Mah., Manavgat / Antalya",
       instagram_url: "https://instagram.com/",
       whatsapp_number: "+905512760207",
@@ -582,7 +582,7 @@ async function seedSiteContent() {
     {
       key: "legal.kvkk",
       value: {
-        tr: `KVKK Aydınlatma Metni\n\n6698 sayılı Kişisel Verilerin Korunması Kanunu uyarınca, mağazamızı ziyaret ettiğinizde toplanan kişisel verileriniz yalnızca hizmet sunumu amacıyla işlenmektedir. Verileriniz üçüncü kişilerle paylaşılmaz. Ödeme ve satın alma işlemleri Shopier platformunda gerçekleştirilmekte olup bu kapsamdaki veriler Shopier'in gizlilik politikasına tabidir.\n\nYurt dışı veri aktarımı: Supabase ve Umami hizmet sağlayıcıları yurt dışında faaliyet göstermektedir.\n\nHaklarınız için: Kumköy Mah., Manavgat / Antalya\n\nŞerh: ${LEGAL_DISCLAIMER_TR}`,
+        tr: `KVKK Aydınlatma Metni\n\n6698 sayılı Kişisel Verilerin Korunması Kanunu uyarınca, mağazamızı ziyaret ettiğinizde toplanan kişisel verileriniz yalnızca hizmet sunumu amacıyla işlenmektedir. Verileriniz üçüncü kişilerle paylaşılmaz. Ödeme ve satın alma işlemleri Shopier platformunda gerçekleştirilmekte olup bu kapsamdaki veriler Shopier'in gizlilik politikasına tabidir.\n\nYurt dışı veri aktarımı: Supabase ve Umami hizmet sağlayıcıları yurt dışında faaliyet göstermektedir. Dil tercihini otomatik belirlemek amacıyla ipwho.is (dış kaynaklı, ücretssiz, anahtar gerektirmeyen, kayıt tutmayan, AB dostu) servisine ziyaretçi IP adresi gönderilmektedir; bu işlem yalnızca tarayıcı tarafında gerçekleşir ve IP'niz sunucularımızda saklanmaz.\n\nHaklarınız için: Kumköy Mah., Manavgat / Antalya\n\nŞerh: ${LEGAL_DISCLAIMER_TR}`,
         en: "",
         de: "",
         ru: "",
@@ -592,7 +592,7 @@ async function seedSiteContent() {
     {
       key: "legal.gizlilik",
       value: {
-        tr: `Gizlilik ve Çerez Politikası\n\nBu web sitesi çerez kullanmamaktadır. Analitik veriler, gizlilik odaklı Umami platformu aracılığıyla çerez olmaksızın toplanmaktadır.\n\nShopier ödeme sayfaları kendi çerez politikalarına tabidir.\n\nŞerh: ${LEGAL_DISCLAIMER_TR}`,
+        tr: `Gizlilik ve Çerez Politikası\n\nBu web sitesi çerez kullanmamaktadır. Analitik veriler, gizlilik odaklı Umami platformu aracılığıyla çerez olmaksızın toplanmaktadır.\n\nShopier ödeme sayfaları kendi çerez politikalarına tabidir.\n\nCoğrafi dil yönlendirmesi: Siteye ilk girişinizde dil tercihinizi otomatik belirlemek amacıyla ipwho.is hizmetine IP adresiniz gönderilmektedir. Bu hizmet ücretsiz, anahtar gerektirmeyen ve kayıt tutmayan bir IP konum servisidir. Dil seçiminizi manuel olarak değiştirdiğinizde tercih tarayıcınıza kaydedilir ve bir daha IP sorgusu yapılmaz.\n\nŞerh: ${LEGAL_DISCLAIMER_TR}`,
         en: "",
         de: "",
         ru: "",

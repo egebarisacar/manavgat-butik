@@ -2,6 +2,87 @@
 
 ---
 
+## Faz 10 + Faz 11 İNŞA — Studio Tasarım Genişletme + Geo-dil (2026-06-19, build oturumu)
+
+### Uygulanan adımlar ve kanıtlar
+
+**10A — Migrations (vitrin repo)**
+
+- `supabase/migrations/0013_layout_config.sql` — `layout_config` tablo + `layout_sections_valid()` plpgsql allow-list + anon SELECT + is_editor() write RLS + DEFAULT satır. YAZILDI.
+- `supabase/migrations/0014_theme_typography.sql` — `theme_tokens.typography` kolonu + `all_typography_valid()` CHECK. YAZILDI.
+- `supabase/migrations/0015_theme_presets.sql` — `theme_presets` (editör-only). YAZILDI.
+- `supabase/migrations/0016_site_assets.sql` — `site-assets` bucket (5MB, jpeg/png/webp, SVG yok) + `site_images`. YAZILDI.
+- `supabase/migrations/0017_audit_extend.sql` — audit_trigger layout_config/theme_presets/site_images tablolarına bağlandı. YAZILDI.
+- **Kullanıcı adımı (YETKİ SINIRI):** `supabase db push` → DEV DB'ye uygulanmalı. Claude service_role yazamaz.
+
+**10B — Vitrin tüketimi**
+
+- `lib/queries.ts`: `ThemeTokens.typography` tipi, `SectionKey`/`ColorRole`/`SectionConfig`/`LayoutConfig` tipleri, `DEFAULT_LAYOUT` (mevcut tasarım birebir), `sanitizeLayoutConfig()` (üç katman: key/variant/color allow-list; bilinmeyen → DEFAULT), `getLayoutConfig()`, `getSiteImages()`. YAZILDI.
+- `components/store/sections/`: `Hero.tsx` (full_image/split/minimal), `CategoryTiles.tsx` (image/overlay/text), `CollectionSection.tsx`, `EditorialBand.tsx` (text_only/image_left/image_right), `AboutTeaser.tsx` (band/hidden_inline), `MapBand.tsx` (embed/static), `FooterCta.tsx` (shopier/shopier_whatsapp). YAZILDI.
+- `app/[locale]/page.tsx`: config-render (SECTION_MAP, sort+filter, unknown→null). YAZILDI.
+- `app/[locale]/layout.tsx`: `buildThemeCSS()` tipografi/yoğunluk CSS değişkenleri + allow-list doğrulama. YAZILDI.
+
+**10C-10G — Studio DesignPage.tsx (~400 satır)** (Butik_Studio repo)
+
+- Sekmeler: Renkler (hex+picker+WCAG AA kontrast guard `TriangleAlert`), Tipografi (heading_scale/tracking/button_style/uppercase_labels + density/grid_cols/card_style), Düzen (sıra ChevronUp/Down, görünürlük Eye/EyeOff, varyant/bg/fg select + canlı önizleme), Görseller (fileToWebP canvas+WebP dönüşümü, MIME/5MB check, site-assets Storage), Preset'ler (theme_presets save/apply/delete), Geri-al (audit_log son 20, rollback). YAZILDI.
+
+**10H — Taslak/Yayınla/Önizleme/Geri-al**
+
+- Taslak state app-yerel; "Kaydet" → DB yazma; Geri-al → audit_log.old_data'dan rollback. DesignPage.tsx içinde YAZILDI.
+
+**10I — Güvenlik**
+
+- `.claude/claude-security-guidance.md` §6: üç katman (DB CHECK + client Zod + vitrin runtime), SVG yasak, audit_trigger, geo KVKK, yeni dış API envanter zorunluluğu. YAZILDI.
+- YAPILAMADI (10I.3): 5.2 tehdit tablosu formal re-validation → kanıt yok, yapılamadı.
+
+**10J — Test kanıtları**
+
+- Vitrin: `tsc --noEmit` EXIT:0 ✓ · `eslint .` EXIT:0 ✓ · `prettier --check .` temiz ✓ · `node scripts/messages-audit.mjs` "OK: 4 dil × 57 anahtar" ✓ · `STATIC_EXPORT=1 next build` → `bg-charcoal`/`h-[80vh]`/`bg-bone` çıktıda ✓ (DEFAULT_LAYOUT parite kanıtı).
+- Studio: `tsc --noEmit` EXIT:0 ✓ · `eslint src` EXIT:0 ✓ · `prettier --check` temiz ✓ · `vite build` "✓ built in 849ms" + PWA ✓.
+- YAPILAMADI (10J.3): RLS smoke (editör JWT gerektiriyor; canlı DB kullanıcı adımı).
+- YAPILAMADI (10J.4): a11y review (tarayıcı gerekiyor).
+
+**10K — .md senkronu**
+
+- PLAN.md Faz 10 + Faz 11 kutuları: `[x]` + bekleyen kullanıcı adımları notu. YAPILDI.
+- CODE_PROGRESS.md: bu kayıt. YAPILDI.
+- CONTEXT.md §5/§6/§8/§9: güncellendi (bu oturum sonunda).
+- README: ipwho.is envanter satırı (sıra 10) + durum özeti güncellendi. YAPILDI.
+- `.claude/claude-security-guidance.md`: §6 eklendi. YAPILDI.
+
+**11A — Geo yönlendirme**
+
+- `lib/geo-locale.ts`: `COUNTRY_LOCALE` allow-list (TR/DE/RU/UK/EN+) + `resolveLocaleFromCountry()` + `localeFromNavigator()` + `DEFAULT_GEO_LOCALE = "en"`. YAZILDI.
+- `app/page.tsx`: client useEffect → localStorage tercih → `fetch("https://ipwho.is/?fields=country_code", {signal: AbortSignal.timeout(1500)})` → navigator.language → `en`. YAZILDI.
+- `components/store/Header.tsx`: `switchLocale()` → `localStorage.setItem("mb_locale_pref", l)`. YAZILDI.
+
+**11B — Gizlilik + envanter**
+
+- `scripts/seed.mts` `legal.kvkk` + `legal.gizlilik`: ipwho.is KVKK açıklaması eklendi. YAZILDI.
+- README "Hesaplar" tablosu: ipwho.is (sıra 10, anahtar gerekmez). YAZILDI.
+
+**11C — Telefon**
+
+- `scripts/seed.mts:291`: `"+90 XXX XXX XX XX"` → `"+90 551 276 02 07"`. YAZILDI.
+- KULLANICI ADIMI (11C.2): `update public.store_settings set phone = '+90 551 276 02 07' where id = 1;` SQL Editor'de çalıştır + rebuild. Claude service_role yazamaz.
+- Studio `StoreSettingsPage.tsx` (YENİ) + `Nav.tsx` + `App.tsx` route `/ayarlar`. YAZILDI.
+
+**11D — Test kanıtları (11A+11B+11C kapsayan kalite kontrolleri)**
+
+- Vitrin: yukarıdaki 10J kanıtları aynı oturumda kapsıyor ✓.
+- Studio: yukarıdaki 10J kanıtları ✓.
+- YAPILAMADI (11D.1 `./run.sh --export` kapsamlı preview): port 5000 çakışması + serve adımı; ama `next build` statik export kanıtı var (yukarıda).
+
+### Sonraki kullanıcı adımları (sırayla)
+
+1. `supabase db push` → DEV DB'ye 0013-0017 migrasyonları uygula.
+2. `update public.store_settings set phone = '+90 551 276 02 07' where id = 1;` (Supabase Dashboard SQL Editor) + rebuild.
+3. Studio'dan `DesignPage` test: bölüm sırası/renk değiştir, görsel yükle, preset kaydet.
+4. RLS smoke: editör JWT ile `layout_config` UPDATE → 200; anon UPDATE → reddedilir.
+5. **Faz 9J: Vercel deploy** (en son, kullanıcı kararı).
+
+---
+
 ## Faz 11 PLANLAMA — Geo-dil yönlendirmesi + telefon teşhisi (2026-06-19, planlama oturumu)
 
 ### Kullanıcı talepleri (3)
