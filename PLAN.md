@@ -27,6 +27,7 @@
 - [x] Faz 8 — **ADMIN/OWNER MEKANİZMASININ KOMPLE KALDIRILMASI (2026-06-15):** Kullanıcı iki personel üyeliğinden (Admin+Owner) vazgeçti. Panel UI + API + auth/rol + RLS staff katmanı silindi; salt-okunur statik vitrin + anon Supabase okuma kaldı; içerik yönetimi yalnız service_role (Dashboard/seed). Kanıt: `.next` temizliği sonrası tsc/eslint sıfır, messages-audit 4×57. Detay: CODE_PROGRESS en üst oturum. Düzenleme arayüzünün yerine ne geleceği AÇIK (kullanıcı kararı).
 - [ ] Faz 9 — **MANAVGAT BUTİK STUDIO (içerik+tasarım yönetim app'i; Bölüm 62-73):** Faz 8'in halefi — sitenin içine gömülü admin yerine AYRI, mobil-öncelikli app (iPhone + Mac). **Kararlar SABİT (2026-06-16): K-A=PWA (Vite+React, "Ana Ekrana Ekle"→standalone, ücretsiz/kalıcı, kamera yok), K-B=Tier1+2, K-C=Aile B (Supabase BaaS), K-D=dev+prod, K-E=ayrı repo, K-F=Vercel.** Alt fazlar 9A-9K. Sır yalnız Edge Function; tasarım yalnız whitelist token (serbest HTML/CSS/JS yok); yazma yalnız `is_editor()` + nesne-düzeyi RLS. **9C-9K kod + 9B Supabase DEV + yerel çalışma TAMAM (2026-06-17/19); kalan: 9J Vercel deploy + iPhone standalone. Planlandı 2026-06-16; İNŞA BUILDER tarafından.**
 - [ ] Faz 10 — **STUDIO TASARIM GENİŞLETME (Bölüm 74-85):** K-B "Tier 2 (yapısal config)"in TAM uygulaması — bölüm sıra/görünürlük/varyant (`layout_config`), rol-bazlı kutu renkleri, tipografi/yoğunluk preset'leri, görsel değiştirme (`site-assets` bucket), tema preset'leri, taslak/önizleme + geri-al (rollback). **Değişmez: tasarım = whitelist token/şema; serbest HTML/CSS/JS YOK (62.3/#2); Tier 3 (keyfi redesign) hâlâ app dışı = kod+CI.** Vitrin statik export + anon okuma korunur; yayın yine trigger-rebuild. Alt fazlar 10A-10K. **Planlandı 2026-06-19; İNŞA BUILDER tarafından.**
+- [ ] Faz 11 — **COĞRAFİ DİL YÖNLENDİRMESİ + İLETİŞİM DÜZELTMELERİ (Bölüm 86-90):** (a) ziyaretçi ülkesine (IP) göre kök yönlendirme — TR/DE/RU/UK/İngilizce konuşulan ülkeler kendi diline, aksi halde default `en`; statik Pages'te sunucu/IP yok → **client-side geo-IP API** (navigator.language fallback; Cloudflare-edge ileri opsiyon). (b) İletişim telefon "görünmüyor" kök nedeni: seed placeholder (`+90 XXX...`) → gerçek numara; ayrıca Studio'da **mağaza ayarları editörü eksik** → eklenir. KVKK gizlilik açıklaması zorunlu. **Planlandı 2026-06-19; İNŞA BUILDER tarafından.**
 
 > **SÜPERSEDED NOTU (2026-06-15, Faz 8):** Bu dosyadaki admin/owner/personel auth, RLS `staff_role()`, rol matrisi ve panel spec'leri **artık geçerli değildir** — özellikle Bölüm 4 (RLS staff yazma politikaları), 5 (Hesaplar ve Rol Matrisi), 6 (Shopier senkron akışı/tetikleme), 8 (Admin Panel), 13 (admin-bağlı güvenlik maddeleri) ve 16/27'nin admin kurulum adımları. Güncel mimari: salt-okunur statik vitrin + anon Supabase okuma; yazma yalnız `service_role`. Veri şeması (Bölüm 3, profiles/user_role HARİÇ), i18n, çeviri pipeline ve statik export kuralları geçerliliğini korur. Tek gerçek güncel durum: CONTEXT.md §6/§8/§9 + CODE_PROGRESS en üst oturum.
 
@@ -2200,3 +2201,58 @@ Gerekçe (neden Aile B, neden Git-CMS değil): mevcut Supabase veri modeli + çe
 ## Faz 10 — Builder Başlatma Komutu
 
 > "PLAN.md'yi oku. **Faz 10 — Studio Tasarım Genişletme**'yi Bölüm 74-85 spec'lerine BİREBİR uyarak uygula. Sıra: 10A (migrations 0013-0017) → 10B (vitrin: `getLayoutConfig`/`getSiteImages` + `DEFAULT_LAYOUT` + `components/store/sections/` refactor + `page.tsx` config-render + `buildThemeCSS` genişletme; DEFAULT ile görsel parite ZORUNLU) → 10C-10G (Studio: Renk+kontrast guard, Tipografi/Yoğunluk, Düzen sıra/görünürlük/varyant/renk-rol, Görseller `site-assets`, Tema preset'leri) → 10H (taslak/yayınla/önizleme/geri-al) → 10I (güvenlik + 5.2 tehdit tablosu) → 10J (test) → 10K (.md senkronu). DEĞİŞMEZLER: tasarım = whitelist token/şema, **serbest HTML/CSS/JS YOK**; üç katman doğrulama (DB CHECK + client zod + vitrin runtime fallback); yazma yalnız `is_editor()`; SVG yasak/≤5MB; vitrin statik-export + anon okuma; emoji yasak, yalnız lucide-react, Playfair+Montserrat, palet (rust yalnız hata); node yalnız conda env `manavgat-butik`. PREVIEW DONDURULDU → fixtures senkronu zorunlu değil (DEFAULT fallback). DÜRÜSTLÜK: kanıtsız kutu işaretleme; kanıtı (komut çıktısı/RLS smoke/statik export) CODE_PROGRESS.md'ye yaz; yapılamayan 'YAPILAMADI + neden'. Bitişte PLAN kutuları + CODE_PROGRESS + CONTEXT §5/§6/§8/§9 + README üçlüsünü güncelle."
+
+---
+
+# FAZ 11 — COĞRAFİ DİL YÖNLENDİRMESİ + İLETİŞİM/İÇERİK DÜZELTMELERİ
+
+> Planlandı 2026-06-19 (planlama oturumu). İki kullanıcı talebi: **(a) Geo-dil:** ziyaretçinin ülkesine (IP) göre site o dilde açılsın (TR/DE/RU/UK + İngilizce konuşulan ülkeler kendi diline; **aksi halde default İngilizce**). **(b) Telefon "görünmüyor":** kök neden seed placeholder (`store_settings.phone = "+90 XXX XXX XX XX"`); canlı DB düzeltmesi + seed düzeltmesi + Studio'da eksik mağaza-ayarları editörü. Vitrin statik export + anon okuma korunur; yayın yine trigger-rebuild. İnşa BUILDER'da. **Deploy (9J) bu fazlardan SONRA, en son (kullanıcı kararı 2026-06-19).**
+
+## 86. Faz 11 — Mimari Sınır ve Karar (geo)
+
+### 86.0 Neden client-side (kritik gerçek)
+
+GitHub Pages **statiktir → sunucu/edge YOK → istek IP'si build/runtime'da SUNUCUDA OKUNAMAZ.** Geo tespiti yalnız iki yolla mümkün: (1) **client-side** — tarayıcı açılışta ücretsiz bir geo-IP API'sine istek atar → ülke kodu → locale → yönlendirme; (2) **Cloudflare edge** — alan adı Cloudflare arkasındaysa `CF-IPCountry` ile edge redirect (daha sağlam + gizli, ama Cloudflare + özel domain ister; 45.6 Student Pack). **KARAR (kullanıcı IP istedi): client-side geo-IP + `navigator.language` fallback;** Cloudflare-edge, domain alınınca yükseltme opsiyonu olarak not edilir. (Mevcut özellik YOK: `app/page.tsx` kökü her zaman `/tr`'ye yönlendiriyor.)
+
+### 86.1 Davranış (kesin — builder buna uyar)
+
+- Yalnız **KÖK `/`** ziyaretinde çalışır (mevcut sabit `/tr` yönlendirmesinin yerine). Doğrudan `/tr`,`/en`,... ve dil değiştirici ETKİLENMEZ; hreflang/SEO değişmez.
+- Çözüm sırası: (1) `localStorage` kayıtlı kullanıcı tercihi varsa ONU kullan (manuel seçim ezilmez); yoksa (2) geo-IP API ülke kodu; başarısız/zaman aşımı (~1.5 sn) → (3) `navigator.language`; hiçbiri eşleşmezse → (4) **`en`**.
+- **Ülke→locale allow-list:** `TR→tr`; `DE,AT→de`; `RU,BY→ru`; `UA→uk`; İngilizce konuşulanlar (`US,GB,IE,CA,AU,NZ,...`)→`en`; **diğer tüm ülkeler → `en` (default).**
+
+### 86.2 Gizlilik (KVKK — zorunlu)
+
+Geo-IP API'sine ziyaretçi IP'si gider = kişisel veri işleme / yurt dışı aktarım. Gizlilik metnine sağlayıcı + amaç eklenir (mevcut Supabase/Umami beyanının yanına; 10 Temmuz 2024 Yönetmeliği). Tercihen **IP loglamayan, no-key, AB-dostu** sağlayıcı seçilir (ör. ipwho.is / ipapi.co ücretsiz katman).
+
+## 87. Faz 11A — Geo yönlendirme (vitrin; BU REPO)
+
+- **11A.1** — Dosya: `lib/geo-locale.ts` (YENİ). Eylem: `COUNTRY_LOCALE` allow-list map + `resolveLocaleFromCountry(code)` + `localeFromNavigator()` + sabit `DEFAULT_GEO_LOCALE = "en"`. Gerekçe: saf, test edilebilir, allow-list (bilinmeyen ülke → en). Doğrulama: `tsc` sıfır; mantık (TR→tr, FR→en, UA→uk).
+- **11A.2** — Dosya: `app/page.tsx`. Eylem: sabit `router.replace('/tr/')` yerine client geo akışı (86.1 sırası): `localStorage` tercih → `fetch(geoApi, {signal: AbortSignal.timeout(1500)})` → `navigator.language` → `en`; sonra `router.replace(\`${basePath}/${locale}/\`)`. `'use client'`korunur (statik export uyumu). Gerekçe: 86.0/86.1. Doğrulama:`./run.sh --export` build temiz; root JS yönlendirir; API kapalıyken navigator.language'e düşer.
+- **11A.3** — Dosya: `components/store/Header.tsx` (dil değiştirici). Eylem: manuel dil seçiminde `localStorage`'a tercih yaz (geo'yu ez). Gerekçe: kullanıcı tercihi > geo (86.1/1). Doğrulama: seçim sonrası root tekrar ziyaret edilince seçilen dil.
+- **11A.4** — Dosya: `lib/preview/fixtures.ts` (DONDURULDU). Eylem: geo client-side olduğu için fixture etkilenmez; dokunma. Gerekçe: PREVIEW KURALI. Doğrulama: `messages-audit` etkilenmez.
+
+## 88. Faz 11B — Gizlilik + envanter (BU REPO)
+
+- **11B.1** — Dosya: `site_content` `legal.gizlilik` (Dashboard/seed; `app/[locale]/yasal/page.tsx` zaten dinamik). Eylem: gizlilik metnine geo-IP sağlayıcı + amaç (TR girilir; pipeline çevirir). Gerekçe: KVKK (86.2). Doğrulama: yasal sayfada görünür.
+- **11B.2** — Dosya: `README.md` "Hesaplar ve API Anahtarları" + (key gerekirse) `.env.example` + `run.sh` placeholder. Eylem: geo-IP servisini envantere ekle (ücretsiz, no-key tercih; key gerekiyorsa `NEXT_PUBLIC_GEO_*`). Gerekçe: HESAP/ANAHTAR ENVANTERİ KURALI (Bölüm 18). Doğrulama: README güncel; key varsa üçlü senkron.
+
+## 89. Faz 11C — İletişim / Mağaza ayarları (telefon #2)
+
+- **11C.1** — Dosya: `scripts/seed.mts:291`. Eylem: `phone: "+90 XXX XXX XX XX"` → `"+90 551 276 02 07"`. Gerekçe: re-seed placeholder'ı geri getirmesin (#2 kök neden). Doğrulama: seed sonrası phone gerçek.
+- **11C.2** — (KULLANICI/operasyon — Claude'un service_role yazımı sınıflandırıcıca engellendi) Canlı DB SQL Editor: `update public.store_settings set phone = '+90 551 276 02 07' where id = 1;` + rebuild. Gerekçe: canlı sitede HEMEN görünür. Doğrulama: rebuild sonrası iletişimde gerçek numara.
+- **11C.3** — Dosya: Studio `src/pages/StoreSettingsPage.tsx` (YENİ) + `Nav.tsx` + route (`App.tsx`). Eylem: `store_settings` CRUD editörü (`phone`, `whatsapp_number`, `address`, `instagram_url`, `shopier_store_url`); client zod; `is_editor()` RLS. Gerekçe: **eksik 9F modülü** — owner iletişim/mağaza bilgisini Dashboard'a gerek kalmadan app'ten yönetsin. Doğrulama: Studio'dan phone değişir → DB → rebuild sonrası vitrinde.
+
+## 90. Faz 11D — Test + .md senkronu
+
+- **11D.1** — Vitrin: `tsc`/`eslint`/`prettier` sıfır + `./run.sh --export` temiz + geo birim mantığı. Studio: `tsc`/`eslint`/`prettier` sıfır + `npm run build`. (node yalnız conda env `manavgat-butik`.)
+- **11D.2** — PLAN kutuları (KANITLA) + CONTEXT §5/§8/§9 + CODE_PROGRESS + README (geo + store-settings editörü + envanter). Doğrulama: `prettier --check .` temiz.
+
+## Faz 11 — Uygulama Sırası
+
+1. **11A** (geo yönlendirme) → **11B** (gizlilik + envanter).
+2. **11C** (telefon: seed fix + canlı DB SQL [kullanıcı] + Studio StoreSettingsPage).
+3. **11D** (test + .md). **Deploy (9J) EN SON** (kullanıcı kararı).
+
+## Faz 10 + 11 — GÜNCEL Builder Başlatma Komutu (deploy EN SON)
+
+> "PLAN.md'yi oku. Şu sırayla uygula, **Vercel/deploy (9J) EN SONA bırak**: önce **Faz 10 — Studio Tasarım Genişletme (Bölüm 74-85)**, sonra **Faz 11 — Coğrafi Dil Yönlendirmesi + İletişim Düzeltmeleri (Bölüm 86-90)**. FAZ 10: 10A migrations 0013-0017 → 10B vitrin (`getLayoutConfig`/`getSiteImages` + `DEFAULT_LAYOUT` + `components/store/sections/` refactor + `page.tsx` config-render + `buildThemeCSS`; **DEFAULT ile görsel parite ZORUNLU**) → 10C-10G Studio (Renk+kontrast guard, Tipografi/Yoğunluk, Düzen sıra/görünürlük/varyant/renk-rol, Görseller `site-assets`, Tema preset'leri) → 10H taslak/yayınla/önizleme/geri-al → 10I güvenlik+5.2 tehdit → 10J test → 10K .md. FAZ 11: 11A `lib/geo-locale.ts` (ülke→locale allow-list, default `en`) + `app/page.tsx` client geo akışı (localStorage tercih → geo-IP API `AbortSignal.timeout(1500)` → `navigator.language` → `en`) + Header manuel seçim localStorage → 11B gizlilik (KVKK disclosure) + envanter → 11C telefon (`seed.mts` placeholder → gerçek; **Studio `StoreSettingsPage` YENİ** store_settings CRUD; canlı DB `update` KULLANICI adımı) → 11D test + .md. DEĞİŞMEZLER: tasarım = whitelist token/şema, **serbest HTML/CSS/JS YOK**; üç katman doğrulama (DB CHECK + client zod + vitrin runtime fallback); yazma yalnız `is_editor()`; SVG yasak/≤5MB; vitrin statik-export + anon okuma; **geo client-side** (Pages'te IP sunucuda okunamaz); emoji yasak, yalnız lucide-react, Playfair+Montserrat, palet (rust yalnız hata); node yalnız conda env `manavgat-butik`. PREVIEW DONDURULDU → fixtures senkronu zorunlu değil. DÜRÜSTLÜK: kanıtsız kutu işaretleme; kanıtı (komut çıktısı/RLS smoke/statik export) CODE_PROGRESS.md'ye yaz; yapılamayan 'YAPILAMADI + neden'. Bitişte PLAN kutuları + CODE_PROGRESS + CONTEXT §5/§6/§8/§9 + README üçlüsünü güncelle."

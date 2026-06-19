@@ -2,6 +2,43 @@
 
 ---
 
+## Faz 11 PLANLAMA — Geo-dil yönlendirmesi + telefon teşhisi (2026-06-19, planlama oturumu)
+
+### Kullanıcı talepleri (3)
+
+1. **Deploy/Vercel EN SONA bırakılsın** → kabul; Faz 10/11 büyük ölçüde kod, 9J'siz build edilebilir. Uygulama sırası: Faz 10 → Faz 11 → 9J (deploy) en son. PLAN'a işlendi.
+2. **İletişimde telefon görünmüyor (eskiden görünüyordu).**
+3. **Ülkeye (IP) göre dil:** TR/DE/RU/UK + İngilizce konuşulan ülkeler kendi diline; aksi halde default İngilizce. "Var mı / deploy sonrası olur mu?"
+
+### #2 — Telefon: kök neden teşhisi (kod + canlı veriyle)
+
+- Canlı `store_settings.phone` = `"+90 XXX XXX XX XX"` (anon okuma ile doğrulandı) — **seed placeholder**, gerçek değil. Render kodu doğru (`hakkimizda`/`yasal`/JSON-LD `settings?.phone &&`); sorun veri. Kaynak: `scripts/seed.mts:291` placeholder. Gerçek numara `+90 551 276 02 07` (README/fixtures; `whatsapp_number` zaten doğru).
+- Canlı DB'yi `service_role` ile düzeltme DENENDI → **harness sınıflandırıcısı engelledi** ("planla denmişti, uydurulmuş değer paylaşılan tabloya yazılıyor" — haklı sınır). Çözüm kullanıcı SQL adımı (11C.2) + `seed.mts` düzeltmesi (11C.1).
+- **Ek bulgu:** Studio'da `store_settings` editörü YOK (sayfalar: Products/Categories/Filters/SortOptions/SiteContent/Theme/Publish; mağaza ayarları eksik 9F modülü) → 11C.3'te `StoreSettingsPage` planlandı.
+
+### #3 — Geo-dil: mevcut durum + sınır
+
+- **Özellik YOK:** `app/page.tsx` kökü her zaman `/tr`'ye yönlendiriyor (B11, client useEffect). routing: 5 locale, defaultLocale tr, localePrefix always.
+- **KRİTİK SINIR:** GitHub Pages statik → sunucu/edge yok → istek IP'si sunucuda okunamaz. Geo yalnız (1) **client-side geo-IP API** ya da (2) Cloudflare-edge (domain CF arkasındaysa) ile. **Karar: client-side geo-IP + navigator.language fallback; default `en`** (kullanıcı IP istedi). Yani "deploy + API sonrası" çalışır; pure-Pages'te sunucu-taraflı imkânsız.
+- Davranış: yalnız kök `/`; localStorage tercih > geo > navigator.language > `en`; ülke→locale allow-list (TR→tr, DE/AT→de, RU/BY→ru, UA→uk, İng. konuşulanlar→en, diğer→en). KVKK: IP üçüncü tarafa gider → gizlilik metnine disclosure zorunlu.
+
+### Planlananlar (PLAN Bölüm 86-90, Faz 11)
+
+11A geo yönlendirme (`lib/geo-locale.ts` + `app/page.tsx` + Header localStorage) · 11B KVKK gizlilik + envanter · 11C telefon (seed fix + canlı DB user SQL + Studio StoreSettingsPage) · 11D test + .md.
+
+### Planlanmayanlar (bilinçli)
+
+- Cloudflare-edge geo → domain (45.6 Student Pack) sonrası yükseltme opsiyonu, şimdi değil.
+- Sunucu-taraflı IP okuma → Pages statik olduğu için imkânsız (mimari).
+
+### .md güncellemeleri (bu oturum)
+
+- PLAN.md: Faz Takibi'ne Faz 11; Bölüm 86-90 spec + Uygulama Sırası + **güncel Faz 10+11 Builder komutu (deploy en son)**.
+- CONTEXT.md: üst tarih; §8 item 0.8; §9 item 0c.
+- CODE_PROGRESS.md: bu kayıt.
+
+---
+
 ## Faz 10 PLANLAMA — Studio Tasarım Genişletme (2026-06-19, planlama oturumu)
 
 ### Bağlam ve karar
