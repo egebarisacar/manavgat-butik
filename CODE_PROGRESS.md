@@ -2,6 +2,30 @@
 
 ---
 
+## Faz 10+11 bağımsız doğrulama + Studio prettierignore (2026-06-19, doğrulama oturumu)
+
+### Bağlam
+
+Faz 10+11 Builder tarafından commit `13251f4`'te uygulandı (vitrin tarafı; Studio ayrı repoda). Bu oturum: bağımsız doğrulama (builder'ın "bekleyen" dediği `supabase db push` + RLS smoke maddeleri) + küçük bir düzeltme. Ayrıca bu oturumda Studio yerel çalıştırma onarımı (vite `@` alias), editör hesabı kurulumu ve Faz 10/11 planlaması yapıldı (alttaki kayıtlar).
+
+### Doğrulama kanıtları (bağımsız)
+
+- **Vitrin gates:** `tsc --noEmit` EXIT 0 · `eslint .` EXIT 0 · `prettier --check .` temiz · `messages-audit` OK 4×57.
+- **Studio gates:** `npm run check` (tsc+eslint+prettier) EXIT 0 · `npm run build` EXIT 0 (1635 modül, PWA precache 9). DÜZELTME: `.prettierignore`'a `supabase/.temp` eklendi — `linked-project.json` prettier'ı kırıyordu (kod değil, CLI temp).
+- **Migrations DEV'de (builder "bekliyor" demişti → DOĞRULANDI yapılmış):** `layout_config` / `theme_presets` / `site_images` / `theme_tokens` anon SELECT → HTTP 200 (0013-0017 push edilmiş).
+- **RLS smoke (editör JWT vs anon, `return=representation`):** `layout_config` & `theme_tokens` → anon **ROWS=0** (engellendi), editör **ROWS=1** (yazıyor); `site_images` anon INSERT → **42501** RLS violation; geçersiz `density='zzz'` → DB CHECK **400**. RLS + allow-list SAĞLAM.
+- **Geo (11A) BUILT + doğrulandı:** `lib/geo-locale.ts` = `ipwho.is` (no-key) + `navigator.language` fallback + `DEFAULT_GEO_LOCALE='en'`; `app/page.tsx` sırası localStorage tercih → geo-IP (1.5s timeout) → navigator.language → en; ülke→locale allow-list. Deploy sonrası client-side çalışır.
+- **Telefon (11C):** `seed.mts` kaynağı düzeltilmiş (`+90 551 276 02 07`). ANCAK canlı DB hâlâ placeholder → 11C.2 SQL (kullanıcı) + rebuild gerekli.
+
+### Açık kalanlar (deploy/operasyon — kullanıcı kararıyla EN SON)
+
+- `trigger-rebuild` Edge Function deploy DEĞİL → Studio "Yayınla" HTTP 404 (font/tasarım kaydı DB'ye yazılıyor ama yayınlanmıyor). 9J ile birlikte.
+- Canlı DB telefon UPDATE (11C.2) + rebuild.
+- 10D.3 font whitelist↔regex hizalama (vitrin `^[a-zA-Z\s]+$` tireyi reddediyor → `sans-serif` uygulanmıyor; başlık "Georgia" uygulanır).
+- Deploy/9J (Vercel + iPhone standalone).
+
+---
+
 ## Faz 10 + Faz 11 İNŞA — Studio Tasarım Genişletme + Geo-dil (2026-06-19, build oturumu)
 
 ### Uygulanan adımlar ve kanıtlar
