@@ -2154,6 +2154,7 @@ Gerekçe (neden Aile B, neden Git-CMS değil): mevcut Supabase veri modeli + çe
 
 - **10D.1** — Eylem: "Tipografi" sekmesi — font (whitelist select; mevcut), `heading_scale`/`tracking`/`button_style` (select), `uppercase_labels` (toggle) → `theme_tokens.typography`. Doğrulama: client zod; geçersiz değer gönderilemez.
 - **10D.2** — Eylem: "Yoğunluk" — `density` (airy/balanced/compact) + `grid_cols` (2/3/4) + `card_style` → `layout_config`. Gerekçe: Tier 1/2 (74.1). Doğrulama: yazma sonrası `layout_config` güncel.
+- **10D.3** — Dosya: `app/[locale]/layout.tsx` `buildThemeCSS` font regex (`^[a-zA-Z\s]+$`) + Studio font whitelist + DB `all_fonts_valid`. Eylem: ÜÇÜNÜ hizala — generic/tireli aile değerleri (`sans-serif` vb.) ya hepsinde kabul edilsin (regex'e `-` ekle: `^[a-zA-Z\s-]+$`) ya da Studio seçeneklerinden kaldırılsın. Gerekçe: **2026-06-19 gözlemi** — kullanıcı `fonts.sans = "sans-serif"` kaydetti (DB CHECK + Studio kabul etti) ama vitrin regex tireyi reddedip metin fontu override'ını ATLADI → whitelist↔regex uyumsuzluğu (başlık "Georgia" uygulanır, metin uygulanmaz). Doğrulama: seçilen font canlı rebuild'de hem başlıkta hem metinde uygulanır.
 
 ## 79. Faz 10E — Studio: Düzen (bölüm sıra/görünürlük/varyant/renk-rol) (STUDIO repo)
 
