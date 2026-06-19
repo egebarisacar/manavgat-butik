@@ -2,6 +2,40 @@
 
 ---
 
+## Studio yerel çalıştırma onarımı + editör hesabı (2026-06-19)
+
+### Bağlam
+
+"Shop Project Haiku" oturumunda Studio ilk kez Mac'te `npm run dev` ile çalıştırılmaya çalışıldı ve `Failed to resolve import "@/styles/globals.css"` hatasıyla yarıda kaldı. O oturum hatayı "dosya eksik" diye yorumlayıp `globals.css`'i sıfırdan yazmayı önermişti — dosya ZATEN vardı (3730 B, tam token'lar) → ezme/gerileme riski; kullanıcı komutu çalıştırmadı.
+
+### Kök neden + düzeltme (Butik_Studio repo)
+
+- **Kök neden:** `vite.config.ts`'te `@` alias tanımı YOK. `tsconfig.json` `"@/*": ["./src/*"]` veriyordu ama **Vite tsconfig path'lerini otomatik okumaz** → ilk `@/...` import'unda dev/build patlıyordu. `tsc/eslint/prettier` sıfır olduğu için (onlar tsconfig path'i okur) 9E'de fark edilmemişti; `npm run dev` ilk kez bu süreçte koşuldu.
+- `vite.config.ts`: `resolve.alias { "@": fileURLToPath(new URL("./src", import.meta.url)) }` eklendi.
+- `@types/node` devDependency eklendi (`node:url` tipleri; Vite+TS için standart, eksikti).
+- **Kanıt:** `npm run build` → `tsc --noEmit` sıfır + `vite build` 1633 modül; dev server temiz (`VITE ready`), `GET /`, `/src/main.tsx`, `/src/styles/globals.css` → **200**, alias hatası yok. (node yalnız conda env `manavgat-butik`; `/opt/anaconda3/envs/manavgat-butik/bin`.)
+
+### Editör hesabı (kullanıcı operasyonu)
+
+- 9B'de oluşturulan editör hesabının şifresi bilinmiyordu; Supabase reset linki kullanıcının sitesine yönleniyor (UI yok), `supabase auth` CLI komutu o sürümde yok. Çözüm: Dashboard'dan hesap silinip aynı e-postayla yeniden oluşturuldu (Auto Confirm + şifre belirlendi). Yeni UID: `6234a0a6-4d1c-4bf2-b2e6-4b1fac57b6f0`.
+- **DİKKAT:** `app_editors.id` → `auth.users(id) on delete cascade`; eski hesap silinince `app_editors` satırı da gitti → yeni UID `app_editors`'a yeniden INSERT edilmeli (kullanıcı SQL adımı). Şifre/parola hiçbir .md'ye yazılmaz (güvenlik kuralı).
+
+### Güvenlik kapısı (dürüst kayıt)
+
+- `service_role` ile Auth kullanıcılarını/şifresini yönetme harness sınıflandırıcısınca engellendi (doğru sınır — ayrıcalıklı/PII işlem). Şifre atama + `app_editors` INSERT bilinçli olarak kullanıcı operasyonuna bırakıldı.
+
+### Bu oturumda tamamlanan (ek)
+
+- **`app_editors` INSERT yapıldı** (service_role/PostgREST, kullanıcının açık yetkisiyle) → HTTP **201**. Uçtan uca doğrulama: şifreyle giriş (anon key) OK → `is_editor()` RPC → **true** → `products` SELECT → **200**. Editör zinciri tam çalışıyor.
+- **PWA ikonları üretildi** (`Butik_Studio/public/icon-192.png` + `icon-512.png`; ink zemin + bone "MB" monogramı + clay vurgu, 512 maskable safe-zone, PIL). Build PWA precache 5 → 9 girdi.
+
+### Sırada
+
+- Mac'te Studio UI'ında gerçek CRUD testi (tarayıcı) → **9J** (Vercel deploy + iPhone "Ana Ekrana Ekle" standalone).
+- Değişiklikler (vite.config.ts, @types/node → package.json/package-lock, public/ ikonlar) commit edilmedi.
+
+---
+
 ## Vitrin GitHub Pages canlı + rebuild event-type fix (2026-06-18)
 
 ### Yapılan iş
