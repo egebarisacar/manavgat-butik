@@ -1,4 +1,6 @@
 import type { ColorRole } from "@/lib/queries";
+import { Reveal } from "@/components/store/Reveal";
+import { sectionStyle, HEADING, SECTION_PAD, LABEL_CLASSES } from "./section-style";
 
 interface EditorialBandProps {
   variant: string;
@@ -10,6 +12,8 @@ interface EditorialBandProps {
   text: string;
   cta: string;
 }
+
+const CTA_CLASSES = `inline-flex items-center gap-2 border-b border-(--sec-fg)/40 pb-0.5 text-xs transition-colors hover:border-(--sec-fg) ${LABEL_CLASSES}`;
 
 export function EditorialBand({
   variant,
@@ -23,7 +27,7 @@ export function EditorialBand({
 }: EditorialBandProps) {
   if (variant === "image_left" || variant === "image_right") {
     return (
-      <section className={`bg-${bg}`}>
+      <section style={sectionStyle(bg, fg)}>
         <div
           className={`mx-auto grid max-w-7xl grid-cols-1 md:grid-cols-2 ${variant === "image_right" ? "md:[&>*:first-child]:order-2" : ""}`}
         >
@@ -36,24 +40,17 @@ export function EditorialBand({
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                   }
-                : { backgroundColor: `var(--color-${bg})`, opacity: 0.3 }
+                : { backgroundColor: "var(--sec-fg)", opacity: 0.15 }
             }
           />
-          <div className="flex flex-col justify-center px-8 py-16 text-center md:text-left">
-            <p className={`tracking-widest2 mb-6 text-xs uppercase opacity-60 text-${fg}`}>
-              {eyebrow}
-            </p>
-            <h2 className={`font-display mb-6 text-4xl leading-snug md:text-5xl text-${fg}`}>
-              {title}
-            </h2>
-            <p className={`mb-10 max-w-lg opacity-70 text-${fg}`}>{text}</p>
-            <a
-              href="#koleksiyon"
-              className={`text-${fg} border-${fg}/40 hover:border-${fg} inline-flex items-center gap-2 self-start border-b pb-0.5 text-xs tracking-widest uppercase transition-colors`}
-            >
+          <Reveal className="flex flex-col justify-center px-8 py-16 text-center md:text-left">
+            <p className="tracking-widest2 mb-6 text-xs uppercase opacity-60">{eyebrow}</p>
+            <h2 className={`font-display mb-6 leading-snug ${HEADING.band}`}>{title}</h2>
+            <p className="mb-10 max-w-lg opacity-70">{text}</p>
+            <a href="#koleksiyon" className={`self-start ${CTA_CLASSES}`}>
               {cta}
             </a>
-          </div>
+          </Reveal>
         </div>
       </section>
     );
@@ -61,20 +58,17 @@ export function EditorialBand({
 
   // default: text_only
   return (
-    <section className={`bg-${bg} px-6 py-24 text-center`}>
-      <p className={`tracking-widest2 mb-6 text-xs uppercase opacity-60 text-${fg}`}>{eyebrow}</p>
-      <h2
-        className={`font-display mx-auto mb-6 max-w-2xl text-4xl leading-snug md:text-5xl text-${fg}`}
-      >
-        {title}
-      </h2>
-      <p className={`mx-auto mb-10 max-w-lg opacity-70 text-${fg}`}>{text}</p>
-      <a
-        href="#koleksiyon"
-        className={`text-${fg} border-${fg}/40 hover:border-${fg} inline-flex items-center gap-2 border-b pb-0.5 text-xs tracking-widest uppercase transition-colors`}
-      >
-        {cta}
-      </a>
+    <section className={`px-6 text-center ${SECTION_PAD.loose}`} style={sectionStyle(bg, fg)}>
+      <Reveal>
+        <p className="tracking-widest2 mb-6 text-xs uppercase opacity-60">{eyebrow}</p>
+        <h2 className={`font-display mx-auto mb-6 max-w-2xl leading-snug ${HEADING.band}`}>
+          {title}
+        </h2>
+        <p className="mx-auto mb-10 max-w-lg opacity-70">{text}</p>
+        <a href="#koleksiyon" className={CTA_CLASSES}>
+          {cta}
+        </a>
+      </Reveal>
     </section>
   );
 }

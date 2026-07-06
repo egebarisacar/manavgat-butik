@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { tContent } from "@/lib/i18n-content";
+import { foldSearch } from "@/lib/search-fold";
 import { ProductCard } from "@/components/store/ProductCard";
 import { FilterBar } from "@/components/store/FilterBar";
 
@@ -48,12 +49,28 @@ interface SortOption {
   is_default: boolean;
 }
 
+type GridCols = 2 | 3 | 4;
+type CardStyle = "bordered" | "borderless" | "overlay";
+type ButtonStyle = "outline" | "solid" | "ghost";
+
+// grid_cols token'ı → JIT-güvenli literal sınıflar.
+// 3 (varsayılan) mevcut responsive ölçeğin birebir karşılığıdır (regresyon yok).
+const GRID_CLASSES: Record<GridCols, string> = {
+  2: "mt-8 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2",
+  3: "mt-8 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3 lg:grid-cols-4",
+  4: "mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4",
+};
+
 interface CollectionClientProps {
   locale: string;
   products: Product[];
   categories: Category[];
   filters: Filter[];
   sortOptions: SortOption[];
+  gridCols?: GridCols;
+  cardStyle?: CardStyle;
+  buttonStyle?: ButtonStyle;
+  whatsappNumber?: string | null;
 }
 
 export function CollectionClient({
@@ -62,6 +79,10 @@ export function CollectionClient({
   categories,
   filters,
   sortOptions,
+  gridCols = 3,
+  cardStyle = "bordered",
+  buttonStyle = "outline",
+  whatsappNumber,
 }: CollectionClientProps) {
   const t = useTranslations();
   const params = useSearchParams();
@@ -125,12 +146,13 @@ export function CollectionClient({
       );
     }
 
-    // Text search (name + description, active locale; TR fallback)
+    // Text search (name + description, active locale; TR fallback).
+    // foldSearch: TR karakter duyarsız eşleşme ("hasir" → "Hasır")
     if (q && q.trim()) {
-      const term = q.trim().toLowerCase();
+      const term = foldSearch(q.trim());
       result = result.filter((p) => {
-        const name = tContent(p.name, locale).toLowerCase();
-        const desc = tContent(p.description, locale).toLowerCase();
+        const name = foldSearch(tContent(p.name, locale));
+        const desc = foldSearch(tContent(p.description, locale));
         return name.includes(term) || desc.includes(term);
       });
     }
@@ -215,13 +237,16 @@ export function CollectionClient({
           </a>
         </div>
       ) : (
-        <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3 lg:grid-cols-4">
+        <div className={GRID_CLASSES[gridCols]}>
           {filtered.map((product, i) => (
             <ProductCard
               key={product.id}
               product={product as Parameters<typeof ProductCard>[0]["product"]}
               locale={locale}
               index={i}
+              cardStyle={cardStyle}
+              buttonStyle={buttonStyle}
+              whatsappNumber={whatsappNumber}
             />
           ))}
         </div>

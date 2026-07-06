@@ -26,6 +26,14 @@ jobs:
       NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH }}
       # Proje sayfasıysa (github.io/<repo>): NEXT_PUBLIC_BASE_PATH = "/<repo-adi>"
       # Özel domain'de: NEXT_PUBLIC_BASE_PATH boş bırakılır
+      # Canonical/hreflang/JSON-LD/WhatsApp linkleri bu URL ile üretilir.
+      # Repo değişkeni tanımlı değilse Pages URL'sine düşer; özel domain
+      # alınınca vars.NEXT_PUBLIC_SITE_URL güncellenir.
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://egebarisacar.github.io/manavgat-butik' }}
+      # Umami (çerezsiz analitik) — repo Variables'ta tanımlanınca aktifleşir;
+      # tanımsızsa layout.tsx script'i hiç basmaz (site hatasız, analitiksiz çalışır).
+      NEXT_PUBLIC_UMAMI_SRC: ${{ vars.NEXT_PUBLIC_UMAMI_SRC }}
+      NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
 
     steps:
       - uses: actions/checkout@v4

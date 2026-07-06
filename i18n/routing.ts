@@ -8,12 +8,11 @@ export const routing = defineRouting({
   localePrefix: "always",
   pathnames: {
     "/": "/",
-    "/hakkimizda": {
-      tr: "/hakkimizda",
-      en: "/about",
-      de: "/ueber-uns",
-      ru: "/o-nas",
-      uk: "/pro-nas",
-    },
+    // Ürün detay — slug TR üretildiğinden tüm dillerde aynı path kullanılır
+    "/urun/[slug]": "/urun/[slug]",
+    // Dil-başına farklı path (/en/about, /de/ueber-uns) middleware rewrite'ına
+    // dayanır; GH Pages statik sunucuda proxy KOŞMAZ → canlıda 404 üretiyordu
+    // (kanıt 2026-07-06: /en/about 404, /en/hakkimizda 200). Tüm dillerde aynı path.
+    "/hakkimizda": "/hakkimizda",
   },
 });

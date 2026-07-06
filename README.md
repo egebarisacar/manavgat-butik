@@ -52,9 +52,16 @@ sh TEST.sh
 ./run.sh --test
 ```
 
-`TEST_P.sh` uçtan uca tek komutla koşar: node/conda tespiti → npm install → `.next` temizleme → `tsc --noEmit` → `eslint .` → sözlük denetimi (`messages-audit`) → chromium kurulumu → sunucu başlatma → Playwright → özet rapor → otomatik temizleme.
+`TEST_P.sh` uçtan uca tek komutla koşar: node/conda tespiti → npm install → `.next` temizleme → `tsc --noEmit` → `eslint .` → prettier → **kural bekçisi (`CHECK_RULES.sh`)** → sözlük denetimi (`messages-audit`) → chromium kurulumu → sunucu başlatma → Playwright → özet rapor → otomatik temizleme.
 
 `TEST.sh` aynı zinciri gerçek `npm run build` + `npm run start` + statik export kontrolü ile çalıştırır.
+
+**Ek doğrulama scriptleri:**
+
+| Script                        | Ne yapar                                                                                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sh CHECK_RULES.sh`           | Kural bekçisi: dinamik Tailwind sınıfı (`bg-${...}`), emoji, service-role sızıntısı, sır deseni, queries.ts preview-fallback eksiği tarar          |
+| `sh SMOKE_PROD.sh [BASE_URL]` | **Deploy sonrası** canlı doğrulama (yalnız curl): sayfalar, sitemap/robots, hreflang, JSON-LD, sitemap'teki ilk ürün detayı. Varsayılan URL: Pages |
 
 | Komut                     | Ortam                | Port | `.env.local` |
 | ------------------------- | -------------------- | ---- | ------------ |
@@ -220,12 +227,12 @@ Vitrin (yerelde ./run.sh) ← salt-okunur Next.js vitrin (anon Supabase okuma)
 
 `.github/` klasöründeki workflow'lar ve bağımlılık yönetimi yapılandırması:
 
-| Dosya                   | Ne yapar                                                                                                  |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| `workflows/deploy.yml`  | `repository_dispatch` + `push[main]` tetiklerinde statik vitrin export'u → GitHub Pages                   |
-| `workflows/codeql.yml`  | `push` + PR + haftalık schedule → CodeQL SAST taraması (`javascript-typescript`)                          |
-| `workflows/semgrep.yml` | PR + `push[main]` → Semgrep taraması (`p/javascript`, `p/typescript`, `p/react`, `p/nextjs`, `p/secrets`) |
-| `dependabot.yml`        | Haftalık npm + GitHub Actions sürüm güncellemesi (maks. 5 açık PR)                                        |
+| Dosya                   | Ne yapar                                                                                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `workflows/deploy.yml`  | `repository_dispatch` + `push[main]` tetiklerinde statik vitrin export'u → GitHub Pages                                                                                        |
+| `workflows/codeql.yml`  | **Yalnız elle tetikleme (workflow_dispatch, 2026-07-06):** private repoda GHAS lisansı olmadan her push'ta kırmızı düşüyordu; repo public olursa push/PR/schedule geri eklenir |
+| `workflows/semgrep.yml` | **Yalnız elle tetikleme (workflow_dispatch, 2026-07-06):** `semgrep ci` bulgu varsa nonzero çıkıp push'ları kirletiyordu; bulgular ayıklanınca push/PR geri eklenir            |
+| `dependabot.yml`        | Haftalık npm + GitHub Actions sürüm güncellemesi (maks. 5 açık PR)                                                                                                             |
 
 > **Semgrep Cloud Platform:** `SEMGREP_APP_TOKEN` repo secret'ı yoksa tarama yerel modda çalışır (stdout çıktısı); token eklenirse bulgular Semgrep Cloud'a yüklenir (ücretsiz plan: [semgrep.dev](https://semgrep.dev)).
 >
@@ -235,17 +242,19 @@ Vitrin (yerelde ./run.sh) ← salt-okunur Next.js vitrin (anon Supabase okuma)
 
 ## Env Değişkenleri
 
-| Değişken                        | Nerede gerekli                                     |
-| ------------------------------- | -------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | `.env.local` + GitHub Secrets                      |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` + GitHub Secrets                      |
-| `SUPABASE_SERVICE_ROLE_KEY`     | `.env.local` (seed / içerik yazma — YALNIZ server) |
-| `NEXT_PUBLIC_BASE_PATH`         | `.env.local` + GitHub Variables                    |
-| `NEXT_PUBLIC_SITE_URL`          | `.env.local`                                       |
-| `DEEPL_API_KEY`                 | `supabase secrets set`                             |
-| `GOOGLE_API_KEY`                | `supabase secrets set`                             |
-| `TRANSLATE_HOOK_SECRET`         | `supabase secrets set` + Vault                     |
-| `GH_REPO` / `GH_PAT`            | `supabase secrets set`                             |
+| Değişken                        | Nerede gerekli                                                                   |
+| ------------------------------- | -------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | `.env.local` + GitHub Secrets                                                    |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `.env.local` + GitHub Secrets                                                    |
+| `SUPABASE_SERVICE_ROLE_KEY`     | `.env.local` (seed / içerik yazma — YALNIZ server)                               |
+| `NEXT_PUBLIC_BASE_PATH`         | `.env.local` + GitHub Variables                                                  |
+| `NEXT_PUBLIC_SITE_URL`          | `.env.local` + GitHub Variables (opsiyonel; yoksa deploy.yml Pages URL fallback) |
+| `NEXT_PUBLIC_UMAMI_SRC`         | GitHub Variables (opsiyonel; tanımsızsa analitik script'i hiç basılmaz)          |
+| `NEXT_PUBLIC_UMAMI_WEBSITE_ID`  | GitHub Variables (opsiyonel; `NEXT_PUBLIC_UMAMI_SRC` ile birlikte)               |
+| `DEEPL_API_KEY`                 | `supabase secrets set`                                                           |
+| `GOOGLE_API_KEY`                | `supabase secrets set`                                                           |
+| `TRANSLATE_HOOK_SECRET`         | `supabase secrets set` + Vault                                                   |
+| `GH_REPO` / `GH_PAT`            | `supabase secrets set`                                                           |
 
 ---
 

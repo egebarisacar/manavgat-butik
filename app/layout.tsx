@@ -14,7 +14,8 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://manavgatbutik.com";
+// ||: CI'da değişken boş string gelirse de varsayılana düşsün (?? düşmez)
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manavgatbutik.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

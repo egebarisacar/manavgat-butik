@@ -28,7 +28,22 @@
   "product": {
     "buy": "Jetzt kaufen",
     "new": "NEU",
-    "noImage": "Kein Bild"
+    "noImage": "Kein Bild",
+    "soldOut": "Ausverkauft",
+    "ask": "Über WhatsApp anfragen",
+    "back": "Zurück zur Kollektion",
+    "related": "Ähnliche Stücke",
+    "whatsappText": "Hallo, ich interessiere mich für {name}. {url}"
+  },
+  "featured": {
+    "eyebrow": "AUSWAHL",
+    "title": "Ausgewählte Stücke"
+  },
+  "gallery": {
+    "zoom": "Bild vergrößern",
+    "close": "Schließen",
+    "prev": "Vorheriges Bild",
+    "next": "Nächstes Bild"
   },
   "search": {
     "placeholder": "Suchen",
@@ -83,7 +98,8 @@
     "intro": "Manavgat Boutique ist ein Concept Store, der die einzigartige Atmosphäre des Mittelmeers in Mode verwandelt.",
     "visit": "Besuchen Sie uns",
     "address": "Kumköy Mah., Manavgat / Antalya",
-    "legalNote": "Rechtliche Informationen"
+    "legalNote": "Rechtliche Informationen",
+    "more": "Mehr erfahren"
   },
   "legal": {
     "title": "Rechtliche Informationen",
@@ -93,5 +109,8 @@
     "kullanim": "Nutzungsbedingungen",
     "satis": "Kauf, Lieferung & Rückgabe",
     "disclaimer": "Diese Dokumente dienen nur zu Informationszwecken und stellen keine Rechtsberatung dar. Vor der Veröffentlichung ist eine anwaltliche Prüfung erforderlich."
+  },
+  "map": {
+    "title": "Standort"
   }
 }

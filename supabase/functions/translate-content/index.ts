@@ -18,9 +18,27 @@ const ALLOWED: Record<string, string[]> = {
   sort_options:   ['label'],
 };
 
+// Zamanlama-güvenli karşılaştırma: iki değer önce SHA-256'ya indirgenir
+// (uzunluk sızıntısı yok), sonra sabit sürede XOR ile kıyaslanır.
+async function safeEqual(a: string, b: string): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(a)),
+    crypto.subtle.digest('SHA-256', enc.encode(b)),
+  ]);
+  const va = new Uint8Array(ha);
+  const vb = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < va.length; i++) diff |= va[i] ^ vb[i];
+  return diff === 0;
+}
+
 Deno.serve(async (req) => {
-  // Güvenlik: yalnız DB trigger'ının bildiği gizli başlık
-  if (req.headers.get('x-translate-secret') !== Deno.env.get('TRANSLATE_HOOK_SECRET')) {
+  // Güvenlik: yalnız DB trigger'ının bildiği gizli başlık (timing-safe kıyas;
+  // sır tanımsızsa istek her koşulda reddedilir)
+  const expected = Deno.env.get('TRANSLATE_HOOK_SECRET');
+  const provided = req.headers.get('x-translate-secret');
+  if (!expected || !provided || !(await safeEqual(provided, expected))) {
     return new Response('forbidden', { status: 403 });
   }
 

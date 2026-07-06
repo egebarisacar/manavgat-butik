@@ -3,15 +3,16 @@
 import { useState, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname, useRouter, getPathname } from "@/i18n/navigation";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useParams } from "next/navigation";
 import { Menu, X, Search, ShoppingBag, ChevronDown } from "lucide-react";
 import { routing } from "@/i18n/routing";
 import { tContent } from "@/lib/i18n-content";
 
 type Locale = (typeof routing.locales)[number];
-// Typed pathnames defined in routing config — getPathname translates them per locale
-type AppPathname = "/" | "/hakkimizda";
-const KNOWN_PATHNAMES: AppPathname[] = ["/", "/hakkimizda"];
+// Typed pathnames defined in routing config — getPathname translates them per locale.
+// routing.pathnames'ten türetilir; yeni sayfa eklenince liste otomatik güncel kalır.
+type AppPathname = keyof typeof routing.pathnames;
+const KNOWN_PATHNAMES = Object.keys(routing.pathnames) as AppPathname[];
 const locales = routing.locales;
 
 interface Category {
@@ -35,6 +36,7 @@ export function Header({ locale, shopierUrl, categories = [] }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const routeParams = useParams();
 
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState(false);
@@ -59,10 +61,19 @@ export function Header({ locale, shopierUrl, categories = [] }: HeaderProps) {
     }
     const query = Object.fromEntries(searchParams.entries());
     const qs = new URLSearchParams(query).toString();
+    // DİKKAT: pathnames config'li kurulumda usePathname() dinamik rotada ŞABLONU
+    // döndürür ("/urun/[slug]", dolu hali değil) — şablon useParams değerleriyle
+    // getPathname'de derlenir; aksi halde literal "/en/urun/[slug]" 404 üretir.
     const base = (KNOWN_PATHNAMES as string[]).includes(pathname)
-      ? getPathname({ href: { pathname: pathname as AppPathname }, locale: l })
+      ? getPathname({
+          href: { pathname, params: routeParams } as Parameters<typeof getPathname>[0]["href"],
+          locale: l,
+        })
       : `/${l}${pathname}`;
-    window.location.assign(base + (qs ? `?${qs}` : ""));
+    // window.location.assign Next router'ı ATLAR (tam sayfa yükleme K-10 için şart)
+    // → router'ın otomatik eklediği basePath'i (GH Pages alt yolu) elle ekleriz.
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+    window.location.assign(basePath + base + (qs ? `?${qs}` : ""));
     setLangOpen(false);
     setOpen(false);
   };

@@ -5,7 +5,7 @@ description: Manavgat Butik projesinin değişmez kuralları ve çalışma düze
 
 # Manavgat Butik — Proje Kuralları
 
-Bu depo, Manavgat'taki bir butik giyim mağazasının vitrini + admin panelidir (Next.js 16 + Supabase + Shopier; satış Shopier'de gerçekleşir). Tam bağlam: `CONTEXT.md` · bağlayıcı spec ve faz takibi: `PLAN.md` · iş kaydı: `CODE_PROGRESS.md`.
+Bu depo, Manavgat'taki bir butik giyim mağazasının salt-okunur statik vitrinidir (Next.js 16 + Supabase + Shopier; satış Shopier'de gerçekleşir; içerik yönetimi AYRI repodaki Butik Studio PWA'sındadır — admin paneli Faz 8'de kaldırıldı). Tam bağlam: `CONTEXT.md` · bağlayıcı spec ve faz takibi: `PLAN.md` · iş kaydı: `CODE_PROGRESS.md` · planlama/prompt kuralları: `planning_and_coding.md`.
 
 ## Çalışma Düzeni
 
@@ -38,3 +38,21 @@ Bu depo, Manavgat'taki bir butik giyim mağazasının vitrini + admin panelidir 
 - Diller: TR (varsayılan), EN, DE, RU, UK — DB içerikleri jsonb `{tr,en,de,ru,uk}`; UI metinleri `messages/*.json`. İçerik TR girilir (Supabase Dashboard / seed); çeviri pipeline'ı (DeepL→Google fallback) kalanını doldurur; elle düzeltilmiş çeviriler TR değişmedikçe ezilmez.
 - Yayın: vitrin GitHub Pages'te statik export; `./run.sh` yerelde vitrin dev sunucusunu açar (admin+API kaldırıldı). Statik export'la uyumsuz API (cookies, dynamic searchParams) vitrin sayfalarında kullanılmaz; filtre/arama/sıralama client-side'dır.
 - Başlatma komutu kalıbı: "PLAN.md'yi oku; Faz X'i Bölüm Y spec'lerine birebir uyarak uygula; kabul kriterlerini doğrula ve kutuları işaretle."
+
+## Builder Tuzak Listesi (2026-07-06 — her build oturumu için ZORUNLU)
+
+Bu maddeler geçmiş oturumlarda gerçekten yaşanan hata sınıflarından türetildi. Mekanik denetim: `sh CHECK_RULES.sh` (TEST_P zincirinde otomatik koşar) — ama script her şeyi yakalayamaz; aşağıdakiler kod yazarken uygulanır:
+
+1. **Dinamik Tailwind sınıfı YASAK.** `bg-${x}`, `text-${renk}` gibi şablon dizgileri Tailwind v4 JIT'te ÜRETİLMEZ; stil sessizce kaybolur, tsc/eslint yakalamaz. DB'den gelen her görsel seçim ya literal sınıf haritasıyla (`Record<Token, string>`) ya da inline CSS değişkeniyle (`section-style.ts` deseni: `--sec-bg` + `bg-(--sec-bg)`) uygulanır. Yeni Tailwind sınıfı eklenince statik export sonrası üretilen CSS'te kuralın VARLIĞI grep ile kanıtlanır.
+2. **supabase-js HİÇBİR ZAMAN throw etmez.** Her `insert/update/upsert/delete/select` çağrısında `{ error }` alanı kontrol edilir; kontrol edilmezse RLS/CHECK reddi kullanıcıya "Kaydedildi" olarak görünür (sessiz-başarısızlık sınıfı). try/catch supabase hataları için İŞE YARAMAZ.
+3. **`lib/queries.ts`'e eklenen HER yeni sorgu `if (isPreview)` erken dönüşü içerir** (fixture veya boş/varsayılan döner). TEST_P zinciri bu dala dayanır; eksikse testler Supabase'e bağlanmaya çalışır. CHECK_RULES sayım kontrolü yapar.
+4. **Yeni DB kolonu = geriye-uyum zorunluluğu.** Vitrin okuması migration uygulanmamış DB'de KIRILMAMALIDIR: tek-satır config tablolarında `select("*")` + sanitize-varsayılan deseni; yeni-kolon filtreli sorgularda hata → boş liste (build'i düşürme). Studio yazması migration ister — hata mesajında migration numarası anılır.
+5. **DEFAULT parite güvencesi:** her yeni tasarım kontrolünün varsayılan değeri mevcut görünümün BİREBİR karşılığıdır ve bileşendeki `var(--x, fallback)` fallback'i aynı değeri taşır (örn. `--hero-h,80vh`, `--card-ratio,3/4`). Böylece migration/DB yokken görünüm değişmez.
+6. **Statik export sayfa kontrol listesi** (yeni vitrin sayfası eklerken): `export const dynamic = "force-static"` · dinamik segmentte `generateStaticParams` + `dynamicParams = false` · cookies/sunucu searchParams YOK · i18n `Link` + `i18n/routing.ts` pathnames kaydı · yeni mesaj anahtarları 5 dilde birden + messages-audit yeşil · sitemap'e ekleme değerlendirilir.
+7. **Env fallback'lerde `||` kullan, `??` değil:** CI'da tanımsız repo değişkeni BOŞ STRİNG olarak gelir; `??` boş stringi geçirir ve URL'ler bozulur.
+8. **API'yi ezberden yazma:** Next/Tailwind/next-intl davranışı `node_modules/next/dist/docs/` veya paketin kendi tipiyle doğrulanır (AGENTS.md kuralı). Eğitim verisindeki v3/v13 kalıpları bu repoda çoğunlukla YANLIŞTIR.
+9. **Küçük adım + sık kanıt:** her mantıksal birimden sonra `tsc --noEmit`; oturum sonunda tam DoD (tsc/eslint/prettier/TEST_P). Prettier oturum içinde dosyaları yeniden yazabilir → Edit öncesi dosyayı yeniden oku.
+10. **Ortam:** macOS grep `-P` desteklemez (perl kullan); node yalnız conda env `manavgat-butik` (`export PATH="/opt/anaconda3/envs/manavgat-butik/bin:$PATH"`); Bash cwd sıfırlanabilir → Studio komutları `cd /Users/egebaris/Desktop/Butik_Studio &&` ile başlar.
+11. **Edge Function güvenlik desenleri:** sır karşılaştırması timing-safe yapılır (`translate-content` `safeEqual` deseni: SHA-256 + XOR); rate-limit gibi kontrol+yazma akışları DB fonksiyonuyla ATOMİK yapılır (`claim_rebuild_slot`, migration 0019) — check-then-act yarışı yasak.
+12. **i18n rotaları statik host kısıtı (2026-07-06 vakası):** `i18n/routing.ts` `pathnames`'inde dil-başına FARKLI path (`/en/about`, `/de/ueber-uns`) YASAKTIR — bu rewrite middleware/proxy ister, GH Pages statik sunucuda koşmaz; canlıda `/en/about` 404 verdi. Tüm diller tek path kullanır (`"/hakkimizda": "/hakkimizda"` deseni). Ek tuzak: `pathnames` config'liyken `usePathname()` dinamik rotada ŞABLONU döndürür (`/urun/[slug]`, dolu hali DEĞİL) — URL üretimi `getPathname({ href: { pathname, params: useParams() }, locale })` ile yapılır; şablonu string'e gömmek `/en/urun/[slug]` 404'ü üretir.
+13. **basePath iki yüzlüdür (2026-07-06 vakası):** GH Pages proje sayfasında site `/manavgat-butik` alt yolunda yaşar. `Link` ve `router.push/replace` basePath'i OTOMATİK ekler → path'e elle `NEXT_PUBLIC_BASE_PATH` eklemek canlıda `/repo/repo/tr` çift önekli 404 üretir (geo yönlendirme vakası). `window.location.assign/replace` ise router'ı ATLAR ve basePath EKLEMEZ → elle `process.env.NEXT_PUBLIC_BASE_PATH || ""` öneki zorunludur (dil değiştirici vakası). Yerelde basePath boş olduğundan bu hata sınıfını hiçbir yerel test yakalamaz — deploy sonrası `sh SMOKE_PROD.sh` + tarayıcı kontrolü şarttır.

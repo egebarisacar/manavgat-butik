@@ -1,5 +1,5 @@
 export type LocaleContent = Record<string, string>;
-export type SupportedLocale = "tr" | "en" | "de" | "ru";
+export type SupportedLocale = "tr" | "en" | "de" | "ru" | "uk";
 
 /**
  * Extracts the string for the given locale from a jsonb content object.

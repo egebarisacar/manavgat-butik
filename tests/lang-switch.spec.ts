@@ -29,6 +29,17 @@ async function assertValidPage(page: Page) {
   await expect(page.locator("main")).not.toContainText("could not be found");
 }
 
+// K-11 deseni (Hakkımızda testiyle aynı): domcontentloaded sonrası hydration
+// bitmemişse onClick bağlanmamış butona tıklamak dropdown'ı açmaz → timeout.
+// click+waitForSelector çifti toPass ile retry edilir.
+async function openLangMenuAndPick(page: Page, locale: string) {
+  await expect(async () => {
+    await page.click(LANG_BTN);
+    await page.waitForSelector(langOpt(locale), { state: "visible", timeout: 2000 });
+  }).toPass({ timeout: 10000 });
+  await page.click(langOpt(locale));
+}
+
 // ── Adım grubu A: Ardışık geçişler ───────────────────────────────────────────
 
 test.describe("Dil değiştirici — Header tıklama (K-4 + K-10 regresyon)", () => {
@@ -37,32 +48,29 @@ test.describe("Dil değiştirici — Header tıklama (K-4 + K-10 regresyon)", ()
     await expect(page).toHaveURL(/\/tr/);
 
     // tr → en
-    await page.click(LANG_BTN);
-    await page.waitForSelector(langOpt("en"), { state: "visible", timeout: 5000 });
-    await page.click(langOpt("en"));
+    await openLangMenuAndPick(page, "en");
     await page.waitForURL(/\/en(?:\/|$|\?)/, { timeout: 8000 });
     expect(page.url()).toMatch(/\/en(?:\/|$|\?)/);
     await assertValidPage(page);
 
     // en → de  (K-4 regresy: /de/en üretilirdi)
-    await page.click(LANG_BTN);
-    await page.waitForSelector(langOpt("de"), { state: "visible", timeout: 5000 });
-    await page.click(langOpt("de"));
+    await openLangMenuAndPick(page, "de");
     await page.waitForURL(/\/de(?:\/|$|\?)/, { timeout: 8000 });
     expect(page.url()).not.toMatch(/\/de\/en/); // K-4 regresyon guard
     expect(page.url()).toMatch(/\/de(?:\/|$|\?)/);
     await assertValidPage(page);
 
     // de → ru  (üçüncü ardışık geçiş)
-    await page.click(LANG_BTN);
-    await page.waitForSelector(langOpt("ru"), { state: "visible", timeout: 5000 });
-    await page.click(langOpt("ru"));
+    await openLangMenuAndPick(page, "ru");
     await page.waitForURL(/\/ru(?:\/|$|\?)/, { timeout: 8000 });
     expect(page.url()).toMatch(/\/ru(?:\/|$|\?)/);
     await assertValidPage(page);
   });
 
-  test("Hakkımızda sayfasında dil değişimi — lokalize URL doğru", async ({ page }) => {
+  test("Hakkımızda sayfasında dil değişimi — URL doğru", async ({ page }) => {
+    // NOT (2026-07-06): /en/about gibi dil-başına path'ler GH Pages statik
+    // sunucuda middleware olmadığı için canlıda 404 üretiyordu → routing.ts'te
+    // tüm diller /hakkimizda'ya birleştirildi; test yeni davranışı doğrular.
     await page.goto("/tr/hakkimizda", { waitUntil: "domcontentloaded" });
 
     // K-11 fix: Hakkımızda sayfası anasayfadan ağır (daha fazla RSC bileşeni).
@@ -74,16 +82,35 @@ test.describe("Dil değiştirici — Header tıklama (K-4 + K-10 regresyon)", ()
       await page.waitForSelector(langOpt("en"), { state: "visible", timeout: 2000 });
     }).toPass({ timeout: 10000 });
     await page.click(langOpt("en"));
-    await page.waitForURL(/\/en\/about/, { timeout: 8000 });
-    expect(page.url()).toMatch(/\/en\/about/);
+    await page.waitForURL(/\/en\/hakkimizda/, { timeout: 8000 });
+    expect(page.url()).toMatch(/\/en\/hakkimizda/);
+    await assertValidPage(page);
 
     await expect(async () => {
       await page.click(LANG_BTN);
       await page.waitForSelector(langOpt("de"), { state: "visible", timeout: 2000 });
     }).toPass({ timeout: 10000 });
     await page.click(langOpt("de"));
-    await page.waitForURL(/\/de\/ueber-uns/, { timeout: 8000 });
-    expect(page.url()).toMatch(/\/de\/ueber-uns/);
+    await page.waitForURL(/\/de\/hakkimizda/, { timeout: 8000 });
+    expect(page.url()).toMatch(/\/de\/hakkimizda/);
+    await assertValidPage(page);
+  });
+
+  test("Ürün detay sayfasında dil değişimi — şablon URL regresyonu", async ({ page }) => {
+    // REGRESYON (2026-07-06): pathnames config'li usePathname() dinamik rotada
+    // "/urun/[slug]" ŞABLONUNU döndürür; switchLocale şablonu literal basıp
+    // /en/urun/[slug] 404'üne düşüyordu. Fix: getPathname + useParams derlemesi.
+    await page.goto("/tr/urun/keten-midi-elbise", { waitUntil: "domcontentloaded" });
+
+    await openLangMenuAndPick(page, "en");
+    await page.waitForURL(/\/en\/urun\/keten-midi-elbise/, { timeout: 8000 });
+    expect(page.url()).not.toContain("[slug]");
+    await assertValidPage(page);
+
+    await openLangMenuAndPick(page, "de");
+    await page.waitForURL(/\/de\/urun\/keten-midi-elbise/, { timeout: 8000 });
+    expect(page.url()).not.toContain("[slug]");
+    await assertValidPage(page);
   });
 
   // B4 — K-10 regresyon testi (layout katmanı tazeleme)

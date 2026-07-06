@@ -42,3 +42,6 @@ next-env.d.ts
 
 # security-guidance — local-only güvenlik politikası override'ı (committed olmaz)
 .claude/claude-security-guidance.local.md
+
+# Supabase CLI gecici dosyalari
+supabase/.temp/

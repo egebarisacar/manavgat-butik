@@ -19,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale });
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://manavgatbutik.com";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manavgatbutik.com";
 
   const langs: Record<string, string> = {};
   for (const l of routing.locales) langs[l] = `${siteUrl}/${l}/hakkimizda`;
@@ -48,7 +48,7 @@ export default async function AboutPage({ params }: Props) {
   const t = await getTranslations({ locale });
   const settings = await getStoreSettings();
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://manavgatbutik.com";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manavgatbutik.com";
 
   const storeJsonLd = {
     "@context": "https://schema.org",

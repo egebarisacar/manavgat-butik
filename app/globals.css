@@ -67,6 +67,25 @@ body {
   scrollbar-width: none;
 }
 
+/* ── Hero yavaş zoom ─────────────────────────────────────────────────────── */
+/* .hero-media yalnız Hero full_image varyantındaki görsel katmanıdır.
+   Studio "animasyon: kapalı" seçerse layout.tsx tema CSS'ine
+   `.hero-media{animation:none}` ekler; OS azaltılmış-hareket tercihi de
+   aşağıdaki media query ile ayrıca korunur. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-media {
+    animation: hero-zoom 22s ease-out forwards;
+  }
+}
+@keyframes hero-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
 /* ── Reduced motion ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

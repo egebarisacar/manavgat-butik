@@ -10,8 +10,6 @@
 
 import { test, expect } from "@playwright/test";
 
-const isPreview = process.env.TEST_TARGET === "preview";
-
 test.describe("Smoke — Ana sayfa", () => {
   test("/tr yüklenir, H1 var, 4xx yok", async ({ page }) => {
     const res = await page.goto("/tr", { waitUntil: "domcontentloaded" });
@@ -45,29 +43,6 @@ test.describe("Smoke — Hero görsel (B14)", () => {
   });
 });
 
-test.describe("Smoke — Preview admin paneli (B6)", () => {
-  test.skip(!isPreview, "Yalnız TEST_TARGET=preview modunda koşar");
-
-  test("Preview: /admin doğrudan açılır, panel görünür (login yok)", async ({ page }) => {
-    const res = await page.goto("/admin", { waitUntil: "domcontentloaded" });
-    expect(res?.status() ?? 200).toBeLessThan(400);
-
-    // Panel sidebar görünür olmalı (login sayfasına yönlendirilmedi)
-    await expect(page.locator('[data-testid="admin-nav"]')).toBeVisible({ timeout: 6000 });
-  });
-
-  test("Preview: rol toggle ile Admin seçilince Kullanıcılar linki görünür", async ({ page }) => {
-    await page.goto("/admin", { waitUntil: "domcontentloaded" });
-    await expect(page.locator('[data-testid="admin-nav"]')).toBeVisible({ timeout: 6000 });
-
-    // Varsayılan owner: Kullanıcılar linki OLMAMALI
-    await expect(page.locator('[data-testid="admin-users-link"]')).not.toBeVisible();
-
-    // Admin'e geç
-    await page.click('[data-testid="role-toggle-admin"]');
-    await page.waitForLoadState("domcontentloaded");
-
-    // Admin: Kullanıcılar linki GÖRÜNMELI
-    await expect(page.locator('[data-testid="admin-users-link"]')).toBeVisible({ timeout: 6000 });
-  });
-});
+// NOT (2026-07-05): "Preview admin paneli (B6)" test bloğu kaldırıldı — admin
+// panel + rol mekanizması Faz 8'de (2026-06-15) komple silindi; /admin rotası
+// artık yok. Bu iki test o tarihten beri yapısal olarak kırmızıydı (bayat spec).

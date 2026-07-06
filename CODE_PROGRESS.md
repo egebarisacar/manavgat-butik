@@ -2,6 +2,199 @@
 
 ---
 
+## Canlıya alma hazırlığı: Studio Vercel + PWA + analitik + CI temizliği (2026-07-06, PLAN Bölüm 93)
+
+### Bağlam
+
+Kullanıcı kararı: vitrin + Studio canlı kullanıma alınacak; Studio Mac+iPhone'da app olarak kullanılacak. Sorular yanıtlandı (deploy nasıl/nereden; Vercel mi; analitik ne): vitrin **GitHub Pages** (deploy.yml; Vercel DEĞİL), Studio **Vercel** (K-F), analitik **Umami Cloud** (Faz 5/40.2 kararı: çerezsiz → KVKK banner'sız, 1M olay/ay ücretsiz; GA çerez/consent yükü nedeniyle reddedilmişti; Vercel Analytics yalnız Vercel host'unda çalıştığı için vitrine uygulanamaz).
+
+### Kod değişiklikleri
+
+- **Studio `vercel.json` += SPA rewrites (KRİTİK bulgu):** BrowserRouter kullanılıyor; rewrites olmadan Vercel'de `/urunler` yenileme/derin link 404 verirdi (yerelde vite dev fallback'i bunu gizliyordu). `/(.*) → /index.html`; Vercel filesystem-first olduğundan asset'ler etkilenmez.
+- **Studio `vite.config.ts` manifest += `lang: "tr"`** (manifest varsayılan "en" üretiyordu).
+- **Vitrin `deploy.yml` env += `NEXT_PUBLIC_UMAMI_SRC` + `NEXT_PUBLIC_UMAMI_WEBSITE_ID`** (`vars.` passthrough) — eksikti; repo Variables set edilse bile analitik canlıya hiç gidemezdi.
+- **`codeql.yml` + `semgrep.yml` → yalnız `workflow_dispatch`:** memory kaydına göre her push'ta kırmızıydı (CodeQL private repoda GHAS ister; `semgrep ci` bulguda nonzero çıkar). Canlıya çıkarken push check'leri yalnız deploy'u yansıtsın diye susturuldu; geri alma koşulları dosya yorumlarında.
+
+### PWA "app olarak çalışır mı" kontrolü (soru 3.1)
+
+Statik kanıt TAM: `npm run build` → `dist/manifest.webmanifest` (`display:"standalone"`, `start_url:"/"`, 192+512 PNG ikon [file ile doğrulandı], `lang:"tr"`) + `sw.js` + `registerSW.js` + `index.html`'de SW kaydı ve iOS meta etiketleri (`apple-mobile-web-app-capable`, `apple-touch-icon`). Oturum localStorage'da (`mb-studio-auth`, persistSession+autoRefresh) → standalone'da login kalıcı. PWA cache yalnız REST/Storage GET (auth cache'lenmez, 07-05 kararı). SONUÇ: Vercel'e deploy edilince iPhone "Ana Ekrana Ekle" ve Mac "Dock'a Ekle" standalone çalışır; localhost'tan app kurulumu yapılamaz (HTTPS şartı). Davranışsal doğrulama cihazda kullanıcı adımı.
+
+### MD/README senkronları
+
+- Vitrin README: CI/CD tablosu (iki tarayıcı workflow_dispatch nedeni+geri alma koşulu) + Env tablosu (SITE_URL GitHub Variables notu; Umami 2 değişken).
+- Studio README: migration 0018/0019 notu KAPANDI; Vercel Deploy adımlarına preset+rewrites; YENİ "App Olarak Kurulum (iPhone + Mac)" bölümü (HTTPS şartı dahil).
+- PLAN Bölüm 93 (bu kayıt) + CONTEXT §8/§9 + memory `ci-scanners-deferred` güncellendi.
+
+### Kanıtlar (DoD)
+
+- Studio: `npm run check` (tsc+eslint+prettier) EXIT 0 · `npm run build` yeşil (PWA v1.3.0, sw.js+manifest üretimi) · `dist/manifest.webmanifest`'te `"lang":"tr"` grep'li.
+- Vitrin: `sh TEST_P.sh` → **16 passed, TUM TESTLER YEŞİL** (workflow edit'leri sonrası tam zincir yeniden koşuldu — bu kaydın altındaki son koşu).
+- İkonlar: `file public/icon-*.png` → gerçek 192x192 / 512x512 PNG.
+
+### YAPILAMADI / kullanıcı adımları (runbook — PLAN 93K)
+
+Claude'un hesabı/secret'ı yok; şunlar kullanıcıda: iki repo commit+push → Pages deploy yeşili + `SMOKE_PROD` → Edge Functions deploy + secrets → Vercel import + `STUDIO_URL` secret → cihazlara app kurulumu → (ops.) Umami hesabı + repo Variables. Sohbette tane tane anlatıldı.
+
+---
+
+## Bakım oturumu 3: i18n/basePath bug avı + MD/planlama rehberi (2026-07-06, PLAN Bölüm 92)
+
+### Bağlam
+
+Kullanıcı talebi: (1) tüm MD'leri oku; (2) kullanıcının bulduğu 2 bug'ı (ürün sayfasında dil değişimi hatası; Studio "Yayınla" hatası) teşhis et + benzer sınıfları tara; (3) internet araştırmasıyla AGENTS/SKILL/CLAUDE geliştir; (4) `planning_and_coding.md` oluştur. Kullanıcı oturum öncesi `supabase db push --linked` ile 0018+0019'u uyguladı (doğrulandı: `migration list --linked` 0001-0019 tam).
+
+### Bulunan bug'lar ve düzeltmeler (4 gerçek bug; 2'si canlıda aktifti)
+
+1. **Ürün sayfası dil değişimi (2.1):** `pathnames` config'li next-intl `usePathname()` dinamik rotada ŞABLONU döndürür (`/urun/[slug]`) — kaynak kanıtı `node_modules/next-intl/.../utils.js getRoute()` (eşleşen iç şablonu döndürüyor). `Header.tsx switchLocale` bunu literal basıp `/en/urun/[slug]` 404'ü üretiyordu. FIX: `useParams()` + `getPathname({href:{pathname, params}})`; `KNOWN_PATHNAMES = Object.keys(routing.pathnames)`.
+2. **switchLocale basePath eksiği:** `window.location.assign` router'ı atlar → basePath eklenmiyordu; canlıda dil değişimi her sayfada `/en/...` (kök domain) 404'üne giderdi. FIX: `process.env.NEXT_PUBLIC_BASE_PATH || ""` öneki (yerelde boş → davranış değişmez).
+3. **Geo yönlendirmede çift basePath (CANLIDA AKTİF):** `app/page.tsx` yolları `${basePath}/tr/` olarak veriyordu; App Router `router.replace` `addBasePath()` uygular ve DEDUPE ETMEZ (kanıt: `node_modules/next/dist/.../add-path-prefix.js` koşulsuz prepend) → canlı kök `/manavgat-butik/manavgat-butik/tr/` 404'üne yönleniyordu. FIX: elle önek kaldırıldı (4 `router.replace` çağrısı).
+4. **Lokalize pathnames statik host'ta kırık (CANLIDA AKTİF):** curl kanıtı — `https://.../manavgat-butik/en/about` **404**, `/en/hakkimizda` **200**, `/de/ueber-uns` **404**. Rewrite middleware/proxy ister; GH Pages'te yok → TR dışı 4 dilde "Hakkımızda" navigasyonu kırıktı. FIX: `i18n/routing.ts` `"/hakkimizda": "/hakkimizda"` (tüm dillerde tek path). **Spec sapması notu:** PLAN Bölüm 7 "next-intl pathnames ile yerelleştirilir (/en/about...)" maddesi statik-host kısıtıyla uygulanamaz; /urun kararıyla (tek path) hizalandı. `tests/lang-switch.spec.ts` yeni URL'lere güncellendi.
+5. **Studio "Yayınla" (2.2) teşhisi:** PublishPage/trigger-rebuild/claim_rebuild_slot kodu SAĞLAM (error denetimli). Neden: **Edge Function'lar hiç deploy edilmemiş** — `supabase functions list` = `[]`. Yani hata beklenen durum; kod düzeltmesi gerekmez. KULLANICI ADIMI (12K/2): `supabase functions deploy trigger-rebuild translate-content` + secrets (GITHUB_PAT/GITHUB_REPO/STUDIO_URL; translate için TRANSLATE_HOOK_SECRET/DEEPL_API_KEY/GOOGLE_API_KEY/GH_REPO/GH_PAT).
+
+### Tarama kapsamı (temiz çıkanlar)
+
+lib/queries.ts (preview fallback + select("\*") desenleri OK) · sitemap/robots/hakkimizda metadata (zaten /hakkimizda URL'leri — fix ile tutarlı) · sections/section-style (dinamik sınıf yok) · CollectionClient/ProductCard/Topbar · geo-locale/search-fold/json-ld · translate-content (timing-safe OK) · migrations 0018/0019 · Studio 11 sayfa (supabase error denetimleri yerinde; DesignPage/PublishPage satır satır). Küçük gözlem (düzeltilmedi, zararsız): dev modunda Next `OuterLayoutRouter` "unique key" uyarısı (test loglarında; önceki oturumlarda da vardı, üretimi etkilemiyor).
+
+### Yeni test
+
+- `tests/lang-switch.spec.ts` += "Ürün detay sayfasında dil değişimi — şablon URL regresyonu" (tr→en→de, `[slug]` literal'ı URL'de olamaz); Hakkımızda testi birleşik path'lere güncellendi + `assertValidPage` eklendi.
+
+### MD geliştirmeleri (internet araştırmalı — kaynaklar planning_and_coding.md sonunda)
+
+- **AGENTS.md:** "Komutlar" kopyala-çalıştır bloğu (GitHub 2.500-repo analizi: komutlar önce, tam bayraklarla) + "Sınırlar (üç seviye)" (HER ZAMAN / ÖNCE SOR / ASLA) + 2 yeni tuzak maddesi (i18n statik host; basePath iki yüzü).
+- **SKILL.md:** Builder Tuzak Listesi += madde 12 (pathnames tek path zorunluluğu + usePathname şablon tuzağı) ve 13 (Link/router basePath otomatik vs window.location elle; yerel test bu sınıfı yakalayamaz); giriş cümlesindeki bayat "admin panelidir" ifadesi düzeltildi.
+- **CLAUDE.md:** Tek Gerçek Kaynaklar += `planning_and_coding.md`.
+- **planning_and_coding.md (YENİ):** Opus planlama kuralları (keşif-önce; kanıtla-iddia-etme; adım şablonu dosya+eylem+gerekçe+doğrulama; koşulabilir kabul kriteri; plan kalite kontrol listesi) + Sonnet prompt rehberi (self-contained şablon; kötü→iyi spesifiklik tablosu; ilerleme checklist deseni; kapsam kilidi; iki-düzeltme kuralı; vurgu enflasyonu uyarısı) + kalite döngüsü + bakım kuralları + kaynak linkleri (Anthropic Claude Code best practices, GitHub agents.md analizi, Anthropic skill authoring, context engineering).
+
+### Kanıtlar (DoD)
+
+- `npx tsc --noEmit` EXIT 0 · `npx eslint .` EXIT 0 · `sh TEST_P.sh` → **16 passed (9.6s), TUM TESTLER YEŞİL** (15 eski + 1 yeni regresyon).
+- `STATIC_EXPORT=1 npm run build` (canlı Supabase) → 53 HTML; `out/en/hakkimizda.html` mevcut; `out/en.html` içinde `href="/en/hakkimizda"`.
+- Canlı doğrulama (fix ÖNCESİ durum tespiti): `/en/about` 404 · `/en/hakkimizda` 200 · `/de/ueber-uns` 404 · kök 200. Düzeltmelerin canlı kanıtı DEPLOY SONRASI `sh SMOKE_PROD.sh` + tarayıcıda dil değişimi/kök yönlendirme kontrolü ister (basePath sınıfı yerelde test edilemez).
+- Supabase durum: `migration list --linked` 0001-0019 tam · `functions list` boş (tek açık neden).
+
+### YAPILAMADI / bekleyen
+
+- Edge Function deploy + secrets = KULLANICI (Claude secret'lara sahip değil; 9J kararıyla en son).
+- Düzeltmelerin canlı doğrulaması deploy bekliyor (commit+push kullanıcı kararı).
+
+---
+
+## Bakım oturumu 2: Faz 12 — vitrin özellik paketi + Studio kontrolleri + güvenlik/test altyapısı (2026-07-06)
+
+### Bağlam
+
+Kullanıcı talebi (9 madde): önceki oturumun fikir listesinden 1/2/4/6/7'yi uygula; frontend estetiği; Studio'ya daha fazla tasarım kontrolü; kod kalitesi turu 2; internet destekli güvenlik araştırması; test scriptlerini geliştir (deploy-sonrası dahil); double-check; Sonnet için kod kuralları güncelle. Spec PLAN Bölüm 91 (Faz 12) olarak işlendi. Oturum ortasında kullanıcı DEV Supabase'i RESUME etti → canlı build doğrulaması yapılabildi.
+
+### Vitrin — yeni özellikler
+
+- **Ürün detay sayfası** `app/[locale]/urun/[slug]/page.tsx` (YENİ): force-static + generateStaticParams + `dynamicParams=false`; galeri (`components/store/ProductGallery.tsx` YENİ — küçük resim şeridi + tam ekran lightbox, ESC/ok, body scroll kilidi, bağımlılıksız); JSON-LD Product (safeJsonLd; stock_quantity=0 → OutOfStock); hreflang/canonical/OG (ürün görseliyle); kategori linki (`?category=` ile koleksiyona); filtre çipleri (renk/beden, product_filter_options'tan); Shopier + WhatsApp CTA'ları; Benzer Parçalar (aynı kategori 4 ürün). `i18n/routing.ts` pathnames `/urun/[slug]` (tüm dillerde aynı path — slug TR).
+- **Sorgular** (`lib/queries.ts`): `getAllProductSlugs` + `getProductBySlug` + `getFeaturedProducts` (üçü de preview fallback'li); `getAllActiveProducts` select'ine `stock_quantity`; ProductRow += stock_quantity/is_featured. `getLayoutConfig` → `select("*")` (migration 0018 kolonları eski DB'de yokken TÜM satır düşmesin; sanitize varsayılan doldurur — kritik geriye-uyum deseni).
+- **YENİ / Tükendi rozetleri + kart linki:** ProductCard yeniden yazıldı — görsel+ad detaya `Link`; 14 gün YENİ rozeti; stok 0 → Tükendi rozeti + satın-al gizlenir; WhatsApp ikon-linki (wa.me + `product.whatsappText` interpolasyonlu); `aspect-[var(--card-ratio,3/4)]`.
+- **Öne Çıkanlar:** migration `0018_featured_design_knobs.sql` (`products.is_featured` + layout_config `motion`/`hero_height`/`card_ratio` CHECK'li); `FeaturedStrip` (YENİ) koleksiyon üstünde, işaretli ürün yoksa hiç render edilmez; preview'da ilk 2 fixture ürünü döner (test edilebilirlik).
+- **TR-duyarsız arama:** `lib/search-fold.ts` (YENİ) `foldSearch` — `toLocaleLowerCase("tr")` + NFD + kombine işaret ayıklama + ı→i; birim kanıt: Hasır→hasir, GÖMLEK→gomlek, İpek→ipek, ŞAL→sal, Çanta→canta, IŞIK→isik (6/6). CollectionClient q filtresine bağlandı.
+- **Estetik:** hero full_image görseli ayrı `.hero-media` katmanına alındı + `@keyframes hero-zoom` (22s, prefers-reduced-motion korumalı) + `h-[var(--hero-h,80vh)]`; `Reveal` (YENİ, framer whileInView) CollectionSection/EditorialBand/FeaturedStrip başlıklarında; duyuru çubuğu: layout `getSiteContent("announcement")` → Topbar prop (boşsa sözlük fallback; React text → kaçışlı).
+- **Yeni tasarım kontrolleri:** `buildThemeCSS(tokens, layout)` imzası değişti — HERO_HEIGHT_MAP (80vh/92vh/100svh) + CARD_RATIO_MAP (3/4, 1/1, 2/3) → `--hero-h`/`--card-ratio`; motion=off → `.hero-media{animation:none}` + `MotionProvider` (YENİ, MotionConfig reducedMotion="always"). Varsayılanlar = parite (fallback değerleriyle birebir).
+- **SEO:** sitemap.ts async — ürün URL'leri + hreflang alternates (hata → yalnız temel sayfalar); deploy.yml `NEXT_PUBLIC_SITE_URL` env (`vars.` + Pages URL fallback); tüm `?? "https://manavgatbutik.com"` → `||` (CI boş string tuzağı).
+- **messages ×5:** product.soldOut/ask/back/related/whatsappText + featured.eyebrow/title + gallery.zoom/close/prev/next → audit 4 dil × 59+ anahtar OK (TEST_P içinde).
+
+### Studio — yeni kontroller
+
+- DesignPage: `motion`/`hero_height`/`card_ratio` state+select (Tipografi sekmesi, Yogunluk grubu); layout load `select("*")`; save/preset/rollback yeni alanları taşır; bölüm satırlarında bg/fg renk swatch'ları; **snapshot-tabanlı dirty takibi** (JSON karşılaştırma; beforeunload uyarısı + SaveBar "Kaydedilmemis degisiklikler var"); kaydetme hatasında migration 0018 ipucu.
+- ProductFormPage: `is_featured` (zod + checkbox + load/save). SiteContentPage: "announcement" anahtarı + açıklama metni. types: Product.is_featured? + LayoutConfig yeni alanlar (opsiyonel — eski DB toleransı).
+
+### Güvenlik (Madde 5 — araştırma + uygulama)
+
+- WebSearch: Supabase 2026 checklist (RLS/anon/service_role/storage/RPC/edge katmanları — proje zaten uyumlu) + npm tedarik zinciri (Shai-Hulud/Axios vakaları; savunma: lockfile+npm ci [deploy.yml'de zaten var]+cooldown; Dependabot Faz 7'de planlı).
+- `translate-content`: `!==` → `safeEqual` (SHA-256 digest + XOR; timing-safe); TRANSLATE_HOOK_SECRET tanımsızsa da 403.
+- Migration `0019_rebuild_claim.sql` (YENİ): `claim_rebuild_slot(cooldown)` — security definer, is_editor guard'lı, `lock table ... share row exclusive` ile atomik kontrol+insert; `trigger-rebuild` check-then-act yarışı kapatıldı; GitHub dispatch başarısızsa slot silinir (cooldown boşa yanmaz).
+- `public/_headers` (YENİ): Cloudflare Pages/Netlify formatında CSP+HSTS+nosniff+frame-ancestors — GH Pages yok sayar (bilinçli hazırlık; Madde 7/Cloudflare fikrinin uygulanabilir kısmı).
+- npm audit: vitrin 2 moderate (Next-içi postcss — bilinen/kabul edilen upstream), Studio 0.
+
+### Test altyapısı (Madde 6)
+
+- `CHECK_RULES.sh` (YENİ, TEST_P V13'e 6B adımı): dinamik Tailwind sınıfı / emoji (U+2713 istisna; macOS grep -P olmadığı için perl) / vitrin katmanında SUPABASE_SERVICE_ROLE_KEY / sır token deseni / queries.ts preview-fallback sayımı. İlk koşu TEMİZ.
+- `tests/product-detail.spec.ts` (YENİ, 5 test): detay sayfası h1+fiyat+JSON-LD parse (`offers.price==="1290"`), Benzer Parçalar, kart→detay navigasyonu (SSR anchor), Öne Çıkanlar şeridi, "hasir"→"Hasır Omuz Çantası" (K-11 toPass deseni; `#koleksiyon article` sayımı — featured şerit articles'ı karışmasın diye scope'lu).
+- `SMOKE_PROD.sh` (YENİ): deploy-sonrası canlı doğrulama, yalnız curl (node gerekmez); BASE_URL argümanlı (varsayılan Pages URL; domain gelince değiştirilir); sitemap'ten ilk ürün URL'sini çekip Product JSON-LD doğrular.
+- README: CHECK_RULES/SMOKE_PROD tablosu + TEST_P zincir açıklaması güncellendi.
+
+### Kural güncellemeleri (Madde 8+9)
+
+- AGENTS.md: yeni "Builder tuzakları" bölümü (7 kompakt madde) + DoD'a CHECK_RULES/SMOKE_PROD.
+- SKILL.md: "Builder Tuzak Listesi" (11 madde) — dinamik Tailwind yasağı, supabase error-alanı, preview-fallback zorunluluğu, yeni-kolon geriye uyumu (`select("*")`+sanitize), DEFAULT parite, statik export sayfa kontrol listesi, `||` env fallback, ezber API yasağı, küçük adım+kanıt, ortam notları (grep -P/conda PATH/cwd), Edge güvenlik desenleri (timing-safe + atomik claim).
+- Gerekçe: kurallar dokümanda kalınca zayıf model unutuyor → mekanik bekçi (CHECK_RULES) + geçmiş-vaka temelli kısa liste her oturumda yüklü (AGENTS.md).
+
+### Kanıtlar (DoD)
+
+- Vitrin: `sh TEST_P.sh` → tsc TEMİZ · eslint TEMİZ · prettier TEMİZ · CHECK_RULES TEMİZ · messages-audit OK · **Playwright 15/15 yeşil (8.4s)** (10 eski + 5 yeni).
+- Vitrin canlı statik export (Supabase RESUME sonrası): `STATIC_EXPORT=1 next build` → **53 HTML** (35 ürün detay: 7 ürün × 5 dil); üretilen CSS'te `aspect-ratio:var(--card-ratio,3/4)` + `height:var(--hero-h,80vh)` + `@keyframes hero-zoom`; `out/tr/urun/keten-midi-elbise.html`'de `"@type":"Product"` + hrefLang ×6 + canonical + `wa.me/905512760207`; `out/tr.html`'de `--sec-bg:var(--color-charcoal)` (DEFAULT parite); `out/_headers` kopyalandı; sitemap'te 35 ürün URL'si.
+- Studio: tsc 0 · eslint 0 · prettier temiz · `npm run build` yeşil (866ms, PWA v1.3.0) · npm audit 0.
+- foldSearch birim kanıtı 6/6 (yukarıda).
+
+### YAPILAMADI / bekleyen
+
+- **`supabase db push --linked` (0018+0019) YAPILAMADI:** izin sınıflandırıcısı canlı DB migration'ını engelledi → KULLANICI ADIMI (PLAN 12K). `supabase migration list --linked` doğrulandı: 0001-0017 uygulanmış, 0018-0019 bekliyor. 0018'siz: vitrin kırılmaz (guard'lı), Studio Tasarım/ürün kaydı hata verir.
+- Edge Function'lar deploy edilmedi (9J zaten bekliyordu; iki fonksiyon da güncellendi — deploy'da yenisi gider).
+- Tarayıcıda görsel regresyon incelemesi yapılmadı (lightbox/hover akışları Playwright dışı elle doğrulama ister).
+
+---
+
+## Bakım oturumu: tasarım-config tüketim kırığı + Studio özellik/güvenlik paketi (2026-07-05)
+
+### Bağlam
+
+Kullanıcı talebi: (1) Studio'ya admin ihtiyaçlarına göre yeni özellikler, (2) her iki repoda kod kalitesi, (3) satır-satır güvenlik incelemesi + düzeltme, (4) vitrin özellik fikirleri (yalnız fikir), (5) .md senkronu. Tek oturumda hem vitrin hem Studio repoları elden geçirildi. Bu bir plan-dışı bakım/geliştirme oturumudur; PLAN spec'lerinden sapma yok, aksine Faz 10'un vitrin tüketim katmanındaki kırıklar tamamlandı.
+
+### KRİTİK BULGU + FIX — dinamik Tailwind sınıfları (vitrin)
+
+- `components/store/sections/*` bileşenleri bg/fg'yi `bg-${"${bg}"}`/`text-${"${fg}"}` DİNAMİK sınıflarıyla basıyordu → Tailwind v4 JIT literal olmayan sınıfı ÜRETMEZ; `bg-taupe`, `text-linen` gibi başka dosyada literal geçmeyen seçimler vitrine hiç uygulanmıyordu (Studio'daki Düzen sekmesi kısmen işlevsizdi). FIX: `components/store/sections/section-style.ts` (YENİ) — bölüm kökü `--sec-bg`/`--sec-fg` inline CSS değişkeni alır (token adı allow-list'li); hover/alfa gereken yerlerde JIT-güvenli literal `bg-(--sec-fg)` / `border-(--sec-fg)/40` sınıfları. Kanıt: statik export CSS'inde `.bg-\(--sec-fg\)`, `.border-\(--sec-fg\)\/40{...color-mix...}` kuralları + `out/tr.html`'de `--sec-bg:var(--color-charcoal)` (DEFAULT parite).
+- **Ölü tasarım düğmeleri bağlandı:** `grid_cols` (literal sınıf haritası; 3=mevcut responsive ölçek → parite), `card_style` (bordered=mevcut / borderless / overlay ProductCard varyantları), `density` (`--density-scale` faktörü; balanced=1 → parite), `heading_scale` (`--hs` faktörü), `tracking` (`--tracking-theme`; wide=0.1em=mevcut), `uppercase_labels` (`--label-transform`), `button_style` (ProductCard + FooterCta buton sınıf haritaları). Hepsi DB'de saklanıyor ama HİÇBİRİ render'ı etkilemiyordu.
+- **10D.3 KAPANDI:** `buildThemeCSS` font regex `^[a-zA-Z][a-zA-Z\s-]*$` — `sans-serif` artık vitrine uygulanır; üç katman (DB whitelist + Studio seçenekleri + vitrin regex) hizalı.
+- `sanitizeLayoutConfig()` üçüncü katmana **varyant allow-list** eklendi (bölüm-başına; bilinmeyen → varsayılan varyant); `getSiteImages()` key allow-list + tek client.
+- i18n düzeltmeleri: `AboutTeaser`/`MapBand` hardcoded TR metinler ("Hakkimizda"/"Daha Fazla"/"Konum") mesaj anahtarlarına taşındı; YENİ anahtarlar `about.more` + `map.title` 5 dilde eklendi (audit: 4 dil × 59 anahtar OK). `AboutTeaser` linki i18n `Link`'e çevrildi (lokalize `/en/about` üretir). `lib/i18n-content.ts` `SupportedLocale`'e `uk` eklendi. `MapBand` embed URL'si bozuk koordinatlı hardcoded iframe'den hakkimizda'daki çalışan Kumköy sorgu URL'sine geçirildi.
+- `lib/queries.ts`: `any[]` dönüşler tipli satır arayüzlerine çevrildi (`ProductRow`/`CategoryRow`/`FilterRow`/`SortOptionRow`/`StoreSettingsRow`).
+
+### Studio yeni özellikler (kullanıcı yetkisiyle; Madde 2)
+
+- **Mobil navigasyon (KRİTİK):** 640px altında nav tamamen görünmezdi → iPhone'da (birincil cihaz, K-A) app kullanılamıyordu. `Layout.tsx` yeniden yazıldı: mobil üst bar + çekmece (karartma, rota değişince kapanır); `Nav` `onNavigate` prop'u aldı; ölü çift-render `desktop-nav` bloğu silindi.
+- **Ürün formu — filtre atama (eksik 9F.2 parçası):** filters+filter_options checkbox grupları; kayıt sırasında `product_filter_options` junction senkronu (delete+insert). Ürünlere renk/beden artık Studio'dan atanabiliyor.
+- **Ürün formu — görsel sıralama/kapak (9F.3 parçası):** ok butonlarıyla sıralama + "Kapak" rozeti (ilk görsel).
+- **TR karakterli slug:** `src/lib/slug.ts` (YENİ) — ç/ğ/ı/ö/ş/ü dönüşümü, regex doğrulama, çakışmada rastgele ek; ürün/kategori/filtre/sıralama sayfalarına bağlandı. Rezerve slug listesi vitrin query param'larıyla tamamlandı: `category, sort, q, gender, fiyat`.
+- **Pano genişletildi:** içerik sağlık uyarıları (görselsiz/Shopier'siz/kategorisiz/stoksuz yayında ürün), son yayın zamanı (`rebuild_log`), son 8 işlem (`audit_log`).
+- **DesignPage:** bölüm-başına bg/fg WCAG kontrast uyarısı (10C.2 "çift" spec'i tamamlandı); `site_images` rollback desteği (eksikti — buton vardı, hiçbir şey yapmıyordu); görsel değişiminde eski Storage dosyası temizliği + "Kaldır" butonu; `SaveBar` JSX bileşeni; preset adı 60 karakter sınırı.
+- ThemePage (365 satır ölü kod — 10C.1'de DesignPage'e taşınmıştı) silindi; `/tema` → `/tasarim` redirect.
+- `src/lib/styles.ts` (YENİ) ortak stil sabitleri.
+
+### Güvenlik incelemesi + düzeltmeler (Madde 4)
+
+- **Sessiz başarısızlık (dürüstlük hatası):** Supabase istemcisi throw etmez; `SiteContentPage`/`FiltersPage`/`SortOptionsPage`/`CategoriesPage`(delete)/`DesignPage`(deletePreset) `error` alanını denetlemiyordu → RLS/CHECK reddi kullanıcıya "Kaydedildi" görünüyordu. Hepsi düzeltildi (23505 → "Bu slug zaten kullaniliyor").
+- **Zod sıkılaştırma (ProductForm):** `.passthrough()` kaldırıldı → locale-anahtarlı strict şema (2000 kr sınır); fiyat/stok NaN mesajları.
+- **Studio bağımlılık açıkları KAPANDI:** vite (HIGH: path traversal) + esbuild + vite-plugin-pwa → vite 7 + plugin-react 5 + vite-plugin-pwa 1.3 → `npm audit` 0 açık; build yeşil (810ms, PWA v1.3.0).
+- **Vitrin bağımlılıklar:** `npm audit fix` (esbuild low) + next 16.2.9→16.2.10. KALAN (kabul edilmiş): next'in kendi paketlediği postcss <8.5.10 (2 moderate; upstream, `npm audit fix --force`=next@9 saçma; pipeline'ımızda güvenilmeyen CSS stringify yok).
+- **Studio `vercel.json` (YENİ):** CSP (`default-src 'self'`, connect-src supabase, frame-ancestors 'none') + nosniff + X-Frame-Options DENY + Referrer-Policy + Permissions-Policy + HSTS.
+- **PWA cache daraltıldı:** yalnız `/rest/v1/` + `/storage/v1/` (auth yanıtları cihaz önbelleğine yazılmaz).
+- **StoreSettingsPage:** telefon/WhatsApp regex doğrulaması; sayfadaki bayat "SQL Editor'de UPDATE çalıştırın" notu kaldırıldı (sayfa zaten DB'ye yazıyor).
+- Her iki repoda sır taraması temiz (eyJ/ghp*/github_pat*/sk- desenleri); `supabase/.temp/` iki repoda da gitignore'a eklendi (CLI çöpü commit edilmesin).
+- İncelenen ama DEĞİŞTİRİLMEYEN (bilinçli): `trigger-rebuild` rate-limit'te teorik yarış (2 editör için önemsiz); `translate-content` secret karşılaştırması timing-safe değil (yüksek entropi, pratik risk yok); vitrin Pages'te başlık/CSP eklenemiyor (platform sınırı).
+
+### Test onarımı
+
+- `tests/smoke.spec.ts`: "Preview admin paneli (B6)" bloğu SİLİNDİ — admin Faz 8'de (2026-06-15) komple kaldırılmıştı; 2 test o günden beri yapısal kırmızıydı (bayat spec).
+- `tests/lang-switch.spec.ts`: ardışık geçiş testi K-11 hydration hatasıyla düşüyordu → Hakkımızda testindeki mevcut `toPass` retry deseni `openLangMenuAndPick()` yardımcıcısıyla bu teste de uygulandı.
+
+### Kanıtlar (DoD)
+
+- Vitrin: `tsc --noEmit` EXIT 0 · `eslint .` EXIT 0 · `prettier --check .` temiz · `messages-audit` OK 4×59 · `STATIC_EXPORT=1 next build` 24/24 sayfa + CSS'te `--sec-fg`/`--hs`/`--density-scale`/`label-transform` kuralları + `out/tr.html` `--sec-bg:var(--color-charcoal)` & `h-[80vh]` (DEFAULT parite).
+- `sh TEST_P.sh` → **10 passed (8.1s), EXIT 0** — "TUM TESTLER YEŞİL" (12→10: 2 bayat admin testi silindi).
+- Studio: `tsc` EXIT 0 · `eslint .` EXIT 0 · `prettier --check .` temiz · `vite build` 810ms + PWA v1.3.0 · `npm audit` **0 vulnerabilities**.
+- YAPILAMADI: canlı DB'de RLS smoke tekrarı (bu oturumda editör JWT ile canlı yazma denenmedi; şema değişikliği yok — mevcut 2026-06-19 smoke kanıtı geçerli). Tarayıcıda görsel regresyon karşılaştırması yapılmadı (statik export sınıf/DOM kanıtı ile yetinildi).
+
+### YENİ OPERASYON BULGUSU (oturum sonunda, koddan bağımsız)
+
+Oturum sonunda `STATIC_EXPORT=1 next build` tekrarı `getaddrinfo ENOTFOUND pimkdvhvqrridssfwbyu.supabase.co` ile düştü; genel DNS (8.8.8.8 + 1.1.1.1) da kayıt döndürmüyor (`supabase.co` çözülüyor). **Teşhis: DEV Supabase projesi büyük olasılıkla ücretsiz katman inaktivite duraklatması** (son aktivite 2026-06-19). Oturum başındaki başarılı build (24/24) + TEST_P 10/10 kanıtları bu olaydan ÖNCE alındı ve geçerlidir. KULLANICI ADIMI: Supabase Dashboard → proje → "Restore/Resume". Not: vitrin layout'u `getActiveCategories` hatada THROW eder → Supabase kapalıyken build bilerek kırmızı düşer (boş mağaza deploy edilmez — istenen davranış).
+
+---
+
 ## Faz 10+11 bağımsız doğrulama + Studio prettierignore (2026-06-19, doğrulama oturumu)
 
 ### Bağlam

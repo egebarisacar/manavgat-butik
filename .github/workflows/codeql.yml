@@ -1,13 +1,12 @@
 name: CodeQL
 
+# NOT (2026-07-06, canlıya alma): CodeQL code-scanning PRIVATE repoda GitHub
+# Advanced Security lisansı ister → push tetiklemesi her commit'te kırmızı
+# çalışıyordu (bkz. memory ci-scanners-deferred). Deploy kontrolleri anlamlı
+# kalsın diye yalnız elle tetiklemeye alındı. Repo public yapılırsa veya GHAS
+# alınırsa push/PR/schedule tetikleyicileri geri eklenmelidir.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  schedule:
-    # Her Pazartesi 06:00 UTC — haftalık tarama
-    - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 jobs:
   analyze:

@@ -28,7 +28,22 @@
   "product": {
     "buy": "Satın Al",
     "new": "YENİ",
-    "noImage": "Görsel Yok"
+    "noImage": "Görsel Yok",
+    "soldOut": "Tükendi",
+    "ask": "WhatsApp'tan Sor",
+    "back": "Koleksiyona Dön",
+    "related": "Benzer Parçalar",
+    "whatsappText": "Merhaba, {name} hakkında bilgi almak istiyorum. {url}"
+  },
+  "featured": {
+    "eyebrow": "SEÇKİ",
+    "title": "Öne Çıkanlar"
+  },
+  "gallery": {
+    "zoom": "Görseli büyüt",
+    "close": "Kapat",
+    "prev": "Önceki görsel",
+    "next": "Sonraki görsel"
   },
   "search": {
     "placeholder": "Ara",
@@ -83,7 +98,8 @@
     "intro": "Manavgat Butik, Akdeniz'in eşsiz atmosferini giyime taşıyan bir kavram mağazasıdır.",
     "visit": "Bizi Ziyaret Edin",
     "address": "Kumköy Mah., Manavgat / Antalya",
-    "legalNote": "Yasal Bilgilendirme"
+    "legalNote": "Yasal Bilgilendirme",
+    "more": "Daha Fazla"
   },
   "legal": {
     "title": "Yasal Bilgilendirme",
@@ -93,5 +109,8 @@
     "kullanim": "Kullanım Koşulları",
     "satis": "Satış, Teslimat ve İade",
     "disclaimer": "Bu belgeler bilgilendirme amaçlıdır ve hukuki tavsiye niteliği taşımaz. Yayına almadan önce avukat kontrolü gereklidir."
+  },
+  "map": {
+    "title": "Konum"
   }
 }

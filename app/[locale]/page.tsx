@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import {
@@ -5,9 +6,11 @@ import {
   getActiveCategories,
   getActiveFilters,
   getActiveSortOptions,
+  getFeaturedProducts,
   getStoreSettings,
   getLayoutConfig,
   getSiteImages,
+  getThemeTokens,
   type SectionKey,
 } from "@/lib/queries";
 import { tContent } from "@/lib/i18n-content";
@@ -20,6 +23,7 @@ import { EditorialBand } from "@/components/store/sections/EditorialBand";
 import { AboutTeaser } from "@/components/store/sections/AboutTeaser";
 import { MapBand } from "@/components/store/sections/MapBand";
 import { FooterCta } from "@/components/store/sections/FooterCta";
+import { FeaturedStrip } from "@/components/store/sections/FeaturedStrip";
 
 // Static export compatibility: no searchParams in RSC.
 // All data fetched once; CollectionClient handles filtering client-side. (Bölüm 23/2)
@@ -36,7 +40,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale });
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://manavgatbutik.com";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manavgatbutik.com";
 
   const langs: Record<string, string> = {};
   for (const l of routing.locales) langs[l] = `${siteUrl}/${l}`;
@@ -70,18 +74,31 @@ export default async function StorefrontPage({ params }: PageProps) {
   const { locale } = await params;
   const t = await getTranslations({ locale });
 
-  const [categories, filters, sortOptions, products, settings, layoutConfig, siteImages] =
-    await Promise.all([
-      getActiveCategories(),
-      getActiveFilters(),
-      getActiveSortOptions(),
-      getAllActiveProducts(),
-      getStoreSettings(),
-      getLayoutConfig(),
-      getSiteImages(),
-    ]);
+  const [
+    categories,
+    filters,
+    sortOptions,
+    products,
+    settings,
+    layoutConfig,
+    siteImages,
+    tokens,
+    featured,
+  ] = await Promise.all([
+    getActiveCategories(),
+    getActiveFilters(),
+    getActiveSortOptions(),
+    getAllActiveProducts(),
+    getStoreSettings(),
+    getLayoutConfig(),
+    getSiteImages(),
+    getThemeTokens(),
+    getFeaturedProducts(),
+  ]);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://manavgatbutik.com";
+  const buttonStyle = tokens?.typography?.button_style ?? "outline";
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://manavgatbutik.com";
 
   const storeJsonLd = {
     "@context": "https://schema.org",
@@ -176,6 +193,10 @@ export default async function StorefrontPage({ params }: PageProps) {
         filters={filters}
         sortOptions={sortOptions}
         title={t("shop.title")}
+        gridCols={layoutConfig.grid_cols}
+        cardStyle={layoutConfig.card_style}
+        buttonStyle={buttonStyle}
+        whatsappNumber={settings?.whatsapp_number}
       />
     ),
     editorial: (_k, variant, bg, fg) => (
@@ -199,10 +220,19 @@ export default async function StorefrontPage({ params }: PageProps) {
         fg={fg}
         imageUrl={siteImages.about}
         locale={locale}
+        title={t("about.title")}
+        cta={t("about.more")}
       />
     ),
     map: (_k, variant, bg, fg) => (
-      <MapBand key="map" variant={variant} bg={bg} fg={fg} address={settings?.address} />
+      <MapBand
+        key="map"
+        variant={variant}
+        bg={bg}
+        fg={fg}
+        address={settings?.address}
+        title={t("map.title")}
+      />
     ),
     footer_cta: (_k, variant, bg, fg) => (
       <FooterCta
@@ -213,6 +243,7 @@ export default async function StorefrontPage({ params }: PageProps) {
         shopierUrl={settings?.shopier_store_url}
         whatsappNumber={settings?.whatsapp_number}
         ctaLabel={t("shop.cta")}
+        buttonStyle={buttonStyle}
       />
     ),
   };
@@ -230,7 +261,25 @@ export default async function StorefrontPage({ params }: PageProps) {
       {sorted.map((sec) => {
         const renderer = SECTION_MAP[sec.key];
         if (!renderer) return null;
-        return renderer(sec.key, sec.variant, sec.bg, sec.fg);
+        const node = renderer(sec.key, sec.variant, sec.bg, sec.fg);
+        // Öne çıkanlar şeridi koleksiyonun hemen üstünde (yalnız işaretli ürün varsa)
+        if (sec.key === "collection" && featured.length > 0) {
+          return (
+            <Fragment key="featured-collection">
+              <FeaturedStrip
+                eyebrow={t("featured.eyebrow")}
+                title={t("featured.title")}
+                locale={locale}
+                products={featured}
+                whatsappNumber={settings?.whatsapp_number}
+                cardStyle={layoutConfig.card_style}
+                buttonStyle={buttonStyle}
+              />
+              {node}
+            </Fragment>
+          );
+        }
+        return node;
       })}
     </>
   );

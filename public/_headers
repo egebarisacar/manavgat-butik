@@ -1,0 +1,12 @@
+# Cloudflare Pages / Netlify uyumlu güvenlik başlıkları (Madde 7 hazırlığı).
+# GitHub Pages bu dosyayı YOK SAYAR (özel yanıt başlığı desteklemez); vitrin
+# özel domain + Cloudflare Pages'e taşındığında otomatik devreye girer.
+# script-src 'unsafe-inline': Next.js statik export hidrasyon verisini inline
+# script ile gömer; nonce statik dosyada mümkün değildir.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.supabase.co https://images.unsplash.com; font-src 'self'; connect-src 'self' https://*.supabase.co https://cloud.umami.is https://api-gateway.umami.dev; frame-src https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'

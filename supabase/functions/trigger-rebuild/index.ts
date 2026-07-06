@@ -55,27 +55,36 @@ Deno.serve(async (req) => {
     return jsonResponse(cors, { error: "Forbidden: is_editor() false" }, 403);
   }
 
-  // Rate limit: son 5 dakika içinde rebuild var mı?
-  const { data: lastRow } = await supabase
-    .from("rebuild_log")
-    .select("triggered_at")
-    .order("triggered_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (lastRow) {
-    const elapsed = Date.now() - new Date((lastRow as { triggered_at: string }).triggered_at).getTime();
-    if (elapsed < COOLDOWN_MS) {
-      const waitSec = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
-      return jsonResponse(cors, { error: `Rate limited. ${waitSec}s bekleyin.` }, 429);
-    }
+  // Rate limit — ATOMİK: claim_rebuild_slot() kilit altında kontrol + insert
+  // yapar (migration 0019). Eski check-then-act yarışı kapatıldı: iki eşzamanlı
+  // istekten yalnız biri slot alır; kaydı da fonksiyon kendisi düşer.
+  const { data: slotId, error: slotErr } = await supabase.rpc("claim_rebuild_slot", {
+    cooldown_seconds: Math.floor(COOLDOWN_MS / 1000),
+  });
+  if (slotErr) {
+    console.error("claim_rebuild_slot error", slotErr.message);
+    return jsonResponse(cors, { error: "Rate-limit kontrolu basarisiz." }, 500);
+  }
+  if (slotId === null || slotId === undefined) {
+    return jsonResponse(cors, { error: "Rate limited. 5 dakika icinde tek rebuild." }, 429);
   }
 
   // GitHub repository_dispatch
   const ghRepo = Deno.env.get("GITHUB_REPO") ?? ""; // "owner/repo" formatı
   const ghPat = Deno.env.get("GITHUB_PAT") ?? "";
 
+  const serviceClient = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+
+  // Dispatch başarısız olursa alınan slot geri bırakılır (cooldown boşa yanmasın)
+  async function releaseSlot() {
+    await serviceClient.from("rebuild_log").delete().eq("id", slotId);
+  }
+
   if (!ghRepo || !ghPat) {
+    await releaseSlot();
     return jsonResponse(cors, { error: "GitHub yapilandirmasi eksik." }, 500);
   }
 
@@ -93,18 +102,9 @@ Deno.serve(async (req) => {
   if (!ghResp.ok) {
     const ghBody = await ghResp.text().catch(() => "");
     console.error("GitHub dispatch error", ghResp.status, ghBody);
+    await releaseSlot();
     return jsonResponse(cors, { error: "GitHub dispatch basarisiz." }, 502);
   }
-
-  // rebuild_log'a service_role ile kayıt düş
-  const serviceClient = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-  );
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  await serviceClient.from("rebuild_log").insert({ triggered_by: user?.id ?? null });
 
   return jsonResponse(cors, { ok: true, message: "Rebuild tetiklendi. Vitrin 2-4 dakikada guncellenecek." });
 });

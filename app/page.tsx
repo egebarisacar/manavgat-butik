@@ -11,7 +11,9 @@ import {
   DEFAULT_GEO_LOCALE,
 } from "@/lib/geo-locale";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+// DİKKAT: router.replace() basePath'i OTOMATİK ekler (Next addBasePath, dedupe
+// etmez) — path'e elle basePath eklemek canlıda /repo/repo/tr çift önekiyle 404
+// üretiyordu. Bu dosyada yollar daima basePath'siz yazılır.
 const LS_KEY = "mb_locale_pref";
 
 // ipwho.is: no-key, IP loglamayan, AB-dostu (86.2)
@@ -26,7 +28,7 @@ export default function RootPage() {
       try {
         const pref = localStorage.getItem(LS_KEY);
         if (pref && ["tr", "en", "de", "ru", "uk"].includes(pref)) {
-          router.replace(`${basePath}/${pref}/`);
+          router.replace(`/${pref}/`);
           return;
         }
       } catch {
@@ -40,7 +42,7 @@ export default function RootPage() {
           const json = (await res.json()) as { country_code?: string };
           if (json.country_code) {
             const locale = resolveLocaleFromCountry(json.country_code);
-            router.replace(`${basePath}/${locale}/`);
+            router.replace(`/${locale}/`);
             return;
           }
         }
@@ -51,12 +53,12 @@ export default function RootPage() {
       // 3. navigator.language
       const navLocale = localeFromNavigator();
       if (navLocale !== DEFAULT_GEO_LOCALE) {
-        router.replace(`${basePath}/${navLocale}/`);
+        router.replace(`/${navLocale}/`);
         return;
       }
 
       // 4. default en
-      router.replace(`${basePath}/${DEFAULT_GEO_LOCALE}/`);
+      router.replace(`/${DEFAULT_GEO_LOCALE}/`);
     }
 
     void resolve();

@@ -14,7 +14,7 @@
 #
 # KURAL (PLAN.md Bölüm 18): Projedeki her güncellemede bu script,
 # TEST.sh, run.sh, RUN_PREVIEW.sh ve README.md birlikte güncellenir.
-# Versiyon: V12 (Faz 6)
+# Versiyon: V13 (bakım oturumu 2 — CHECK_RULES.sh adımı eklendi)
 # ============================================================================
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -84,6 +84,10 @@ $NPX_CMD eslint . && say "ESLint: TEMIZ" || { say "ESLint UYARI/HATA — yukariy
 # ── 6A.12: Prettier bicim kontrolu ──────────────────────────────────────────
 say "prettier --check . ..."
 $NPX_CMD prettier --check . && say "Prettier: TEMIZ" || { say "Prettier UYARI — 'npm run format' ile duzelt"; exit 1; }
+
+# ── 6B. Kural bekçisi (CHECK_RULES.sh) ──────────────────────────────────────
+say "CHECK_RULES.sh (dinamik Tailwind / emoji / sır / preview-fallback)..."
+sh CHECK_RULES.sh || { say "Kural ihlali — yukariya bakin"; exit 1; }
 
 # ── 7. Sözlük denetimi (messages-audit) ─────────────────────────────────────
 say "messages-audit (TR anahtarlari 4 dilde esit mi?)..."

@@ -10,6 +10,7 @@ Bu depo, Manavgat'taki bir butik giyim mağazasının vitrinidir: Next.js 16 (Ap
 - `CONTEXT.md` — tam proje bağlamı (mimari, kararlar, güncel durum, devralma talimatı).
 - `CODE_PROGRESS.md` — oturum oturum iş kaydı; her oturum sonunda güncellenir.
 - `.claude/skills/manavgat-butik-kurallari/` — kural skill'i (tasarım/güvenlik değişmezleri).
+- `planning_and_coding.md` — planlama oturumu (Opus) kuralları + build oturumu (Sonnet) prompt yazım rehberi.
 
 ## Değişmez Kurallar (özet — detay skill'de)
 

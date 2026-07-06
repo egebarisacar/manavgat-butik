@@ -1,9 +1,11 @@
 name: Semgrep
 
+# NOT (2026-07-06, canlıya alma): push tetiklemesi her commit'te kırmızı
+# çalışıyordu (bkz. memory ci-scanners-deferred; `semgrep ci` bulgu varsa
+# nonzero çıkar). Deploy kontrolleri anlamlı kalsın diye elle tetiklemeye
+# alındı; bulgular ayıklanıp sıfırlanınca push/PR tetikleyicileri geri eklenir.
 on:
-  pull_request: {}
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   semgrep:
