@@ -35,6 +35,10 @@ Statik kanıt TAM: `npm run build` → `dist/manifest.webmanifest` (`display:"st
 
 Claude'un hesabı/secret'ı yok; şunlar kullanıcıda: iki repo commit+push → Pages deploy yeşili + `SMOKE_PROD` → Edge Functions deploy + secrets → Vercel import + `STUDIO_URL` secret → cihazlara app kurulumu → (ops.) Umami hesabı + repo Variables. Sohbette tane tane anlatıldı.
 
+### EK (aynı oturum devamı): CI `npm ci` EUSAGE düzeltmesi
+
+Kullanıcı push'unda Actions build düştü: `npm ci` → "Missing: @swc/helpers@0.5.23 from lock file". KÖK NEDEN: lockfile yerel **npm 11** (node 26) ile üretilmişti; npm 11 `@swc/core`'un OPSİYONEL peer'ı `@swc/helpers >=0.5.17`'yi lock'a yazmıyor, CI'daki **npm 10** (node 20) ise lock'ta karşılık arıyor → EUSAGE. FIX: (a) `npx npm@10 install --package-lock-only` ile lock npm-10 uyumlu yeniden üretildi (+`node_modules/next-intl/node_modules/@swc/helpers@0.5.23` optional-peer girdisi; npm-11'e özgü `libc` alanları kalktı — 12 ekleme/12 silme); (b) `deploy.yml` `node-version: 20` → `node-version-file: ".nvmrc"` (=22; lint-staged/listr2 `>=22` engine uyarıları da kapandı). KANIT: `npx npm@10 ci --dry-run` EXIT 0 (CI'ın birebir komutu) + yerel npm 11 `npm ci --dry-run` EXIT 0 + `sh TEST_P.sh` 16/16 yeşil. DERS (tuzak adayı): lockfile'ı üreten npm major'ı ile CI'daki npm major'ı AYNI olmalı; ya lock'ı `npx npm@<CI-major>` ile üret ya CI node'unu yerel sürüme sabitle.
+
 ---
 
 ## Bakım oturumu 3: i18n/basePath bug avı + MD/planlama rehberi (2026-07-06, PLAN Bölüm 92)
