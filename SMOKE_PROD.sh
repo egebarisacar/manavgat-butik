@@ -36,16 +36,19 @@ chk() { # $1=url  $2=aranan-metin(opsiyonel)
 say "Hedef: $BASE"
 
 # Ana sayfalar (5 dil örneklemi) + hakkimizda
-chk "$BASE/tr/" "<h1"
-chk "$BASE/en/" "<h1"
-chk "$BASE/ru/" "<h1"
-chk "$BASE/tr/hakkimizda/" "<h1"
+# DİKKAT: URL'lerde sondaki "/" YOK — statik export tr.html üretir; GH Pages
+# /tr'yi tr.html'e eşler ama /tr/ için tr/index.html arar ve 404 döner
+# (2026-07-06 canlı kanıtı: /tr 200, /tr/ 404).
+chk "$BASE/tr" "<h1"
+chk "$BASE/en" "<h1"
+chk "$BASE/ru" "<h1"
+chk "$BASE/tr/hakkimizda" "<h1"
 
 # SEO yüzeyi
 chk "$BASE/sitemap.xml" "<urlset"
 chk "$BASE/robots.txt" "sitemap"
-chk "$BASE/tr/" "hreflang"
-chk "$BASE/tr/" "application/ld+json"
+chk "$BASE/tr" "hreflang"
+chk "$BASE/tr" "application/ld+json"
 
 # Sitemap'ten ilk ürün detayını bul ve doğrula (ürün sayfaları bu sürümle geldi)
 PROD_URL=$(curl -fsSL --max-time 20 "$BASE/sitemap.xml" 2>/dev/null | grep -o "$BASE/tr/urun/[^<]*" | head -1 || true)

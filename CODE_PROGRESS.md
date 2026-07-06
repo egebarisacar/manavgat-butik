@@ -43,6 +43,8 @@ Kullanıcı push'unda Actions build düştü: `npm ci` → "Missing: @swc/helper
 
 Build job GEÇTİ (npm ci fix çalıştı), artifact yüklendi (8110174314), deployment oluştu ama status polling "Deployment failed, try again later" verdi. TEŞHİS: githubstatus.com temiz (Pages/Actions operational; 07-02 Pages gecikme arızası çözülmüş); artifact 8.5MB / 544 dosya / symlink yok / yasak karakter yok (limitlerin çok altında) → GitHub tarafı GEÇİCİ hata sınıfı. ÇÖZÜM: bekleyen doc edit'leri (SKILL tuzak 14 + CONTEXT + bu kayıt) commit'lenip push edildi → deploy yeniden tetiklendi (kullanıcı yetkisi: "kendin çöz ve tamamla"); canlı doğrulama marker'ı `/tr/urun/keten-midi-elbise` (eski build'de 404 → yeni build'de 200) ile izlendi + `sh SMOKE_PROD.sh`.
 
+**SONUÇ (2026-07-06): DEPLOY BAŞARILI — SİTE YENİ SÜRÜMLE CANLI.** Marker 4. yoklamada 200; ilk SMOKE koşusunda 4 KIRMIZI çıktı ama kök neden SCRIPT'in kendisiydi: URL'leri sondaki `/` ile deniyordu; statik export `tr.html` ürettiğinden GH Pages `/tr` → 200, `/tr/` → 404 (canlı curl matrisi kanıtı). `SMOKE_PROD.sh` slash'sız URL'lere düzeltildi (+açıklama yorumu) → **TÜM CANLI KONTROLLER YEŞİL** (10/10: 4 sayfa + sitemap/robots + hreflang/JSON-LD + ürün detayı Product JSON-LD). Bakım oturumu 3 fix'lerinin canlı kanıtları: `/en/hakkimizda` 200 + h1 "About" (eski `/en/about` 404 sınıfı kapandı); nav linkleri `href="/manavgat-butik/tr/hakkimizda"` (basePath'li). Tarayıcı-içi davranışlar (dil değiştirici tıklaması, kök geo yönlendirme) kullanıcının cihaz kontrolüne kaldı.
+
 ---
 
 ## Bakım oturumu 3: i18n/basePath bug avı + MD/planlama rehberi (2026-07-06, PLAN Bölüm 92)
