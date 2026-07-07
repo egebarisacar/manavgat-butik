@@ -62,13 +62,6 @@ export default async function YasalPage({ params }: Props) {
         </p>
       </section>
 
-      {/* Disclaimer */}
-      <div className="mx-auto max-w-7xl px-6 pt-8">
-        <div className="bg-linen border-sand text-taupe border px-6 py-4 text-xs leading-relaxed">
-          {t("legal.disclaimer")}
-        </div>
-      </div>
-
       {/* Quick nav */}
       <nav className="mx-auto flex max-w-7xl flex-wrap gap-4 px-6 pt-6 pb-2">
         {sections.map((s) => (
