@@ -2,6 +2,14 @@
 
 ---
 
+## Yasal metin iyileştirme (2026-07-07)
+
+Kullanıcı talebi: 4 yasal metnin (KVKK/gizlilik-çerez/kullanım/satış-iade) yasal yeterlilik araştırması + geliştirilmiş taslaklar. WebSearch araştırması (KVKK Aydınlatma Tebliği md.4-5 zorunlu unsurlar; KVKK Çerez Rehberi 2022; Mesafeli Sözleşmeler Yönetmeliği md.5/15; 6563 md.3; ETBİS) → boşluk analizi sohbette raporlandı. Ana bulgular: KVKK metninde veri sorumlusu kimliği/hukuki sebep/toplama yöntemi/md.11 hakları EKSİKTİ (Tebliğ zorunlu unsurları); satış metnindeki koşulsuz "14 gün cayma" ifadesi hijyen istisnasını (iç giyim/küpe — butik için kritik) atladığı için yanıltıcıydı; işletme unvanı/e-posta hiçbir metinde yoktu. İyi haber: çerez banner'ı GEREKMİYOR (yalnız localStorage, "kesinlikle gerekli" sınıfı).
+
+UYGULAMA: `scripts/seed.mts` 4 `legal.*` TR metni yeniden yazıldı (Tebliğ unsurları tam; cayma istisnaları md.15; fiyatın davet niteliği; localStorage açıklaması; "ücretssiz" typo düzeltildi). Doldurulacak alanlar `[köşeli parantez]` ile işaretli (unvan, e-posta, iade kargo politikası) — kullanıcı Studio İçerik'ten dolduracak; metinler sohbete de yapıştırıldı (canlı DB'ye Studio ile girilir; seed yalnız yedek kaynak). Avukat şerhi korundu (PLAN 42). KANIT: tsc 0 · prettier temiz · CHECK_RULES temiz. NOT: EN/DE/RU/UK çevirileri translate-content deploy edilene dek boş — vitrin TR fallback gösterir.
+
+---
+
 ## Canlıya alma hazırlığı: Studio Vercel + PWA + analitik + CI temizliği (2026-07-06, PLAN Bölüm 93)
 
 ### Bağlam
