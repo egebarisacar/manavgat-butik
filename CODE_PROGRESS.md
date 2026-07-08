@@ -2,6 +2,97 @@
 
 ---
 
+## Faz 14 (14A-14C) İNŞA EDİLDİ — Studio "Ürün İlgisi" (Umami paylaşım-API'si) (2026-07-08, build oturumu)
+
+Builder Faz 14'ü (Bölüm 95) 14A→14B→14C sırasıyla uyguladı. YALNIZ `Butik_Studio` repo'su değişti; vitrin kodu/DB/migration/Edge Function'a DOKUNULMADI. Sır/API anahtarı/Edge Function YOK — Umami'nin herkese açık paylaşım-token'ı client-side kullanıldı.
+
+- **14A:** `Butik_Studio/src/lib/umami-share.ts` (YENİ) — `GATEWAY` sabiti (`https://gateway-eu.umami.is`, `VITE_UMAMI_GATEWAY` ile geçersiz kılınabilir; dosya-içi yorumda "iç/belgesiz API, iframe yedek" notu), `parseShareId`, `fetchProductInterest(shareUrl, range)`: `/api/share/{id}` değişimi → token/websiteId/shareType → `/api/websites/{id}/metrics?type=path|event` (header `x-umami-share-token`+`x-umami-share-context`, `limit=200`) paralel çağrı; her adımda `resp.ok` denetimi. Ek: `src/vite-env.d.ts`'e `VITE_UMAMI_GATEWAY?: string` eklendi (tsc `ImportMetaEnv` kapalı arayüz gereği).
+- **14B:** `AnalyticsPage.tsx` — iki-düğmeli görünüm anahtarı ("Ürün İlgisi" varsayılan / "Genel Pano"). "Genel Pano" = Faz 13'teki JSX'in `GeneralDashboard` alt-bileşenine BİREBİR taşınmış hali (davranış/görünüm değişmedi). "Ürün İlgisi" (`ProductInterestView`): aralık seçici (7/30/365 gün, `ST.btnPrimary`/`btnOutline`), mount+aralık değişince paralel `supabase.from("products").select("id,slug,name,status")` + `fetchProductInterest` (try/catch; `{error}` denetimi → `throw`), slug eşleme (`/urun/([^/?#]+)` regex + `decodeURIComponent`, diller toplanır), olay sayaçları (`satin-al-tiklama-{slug}`/`whatsapp-urun-{slug}`), Görüntülenme'ye göre azalan sıralı tablo (Ürün·Görüntülenme·Satın-Al·WhatsApp, ilk satır `--color-linen` vurgulu), boş/hata/yükleniyor durumları ("Tekrar dene" butonu dahil).
+- **14C:** `vercel.json` CSP `connect-src`'e `https://gateway-eu.umami.is` eklendi (Faz 13 `frame-src` ve diğer direktifler değişmedi). README "Site Analizi" bölümüne "Ürün İlgisi" notu (client-side veri, API anahtarı gerekmez, iç API/iframe yedek uyarısı).
+
+**KANIT:** `cd Butik_Studio && npm run check` (tsc+eslint+prettier) EXIT 0; `npm run build` EXIT 0; `grep -n "gateway-eu.umami.is" vercel.json src/lib/umami-share.ts` eşleşti; `dist/sw.js`+`dist/workbox-*.js`'de `umami`/`gateway` YOK (PWA precache'e dokunulmadı — DEĞİŞMEZ korundu).
+
+**DÜRÜSTLÜK — 14K YAPILMADI:** canlı tablonun gerçekten veriyle dolduğu kanıtı kullanıcı yetkisindeki adımlara bağlıdır (Butik_Studio commit+push → Vercel redeploy → Studio app'inde "Ürün İlgisi" sekmesi kontrolü). `npm run check`/`build` EXIT 0 bu adımın YERİNE GEÇMEZ; PLAN Bölüm 95'te 14A-14C kutuları kanıtla işaretlendi, 14K işaretsiz bırakıldı. NOT: bir önceki planlama oturumunda tespit edildiği üzere Faz 13 değişiklikleri de dahil `Butik_Studio` çalışma kopyasında commit edilmemiş dosyalar var (bkz. aşağıdaki "Faz 13 canlı-fix teşhisi" kaydı) — bu build oturumu commit/push YAPMADI (proje kuralı: git commit/push önce kullanıcıya sorulur).
+
+---
+
+## Faz 13 canlı-fix teşhisi + Faz 14 PLANLANDI — ürün-ilgi tablosu (2026-07-08, planlama oturumu)
+
+### Faz 13 "Site Analizi görünmüyor" — kök neden
+
+Kullanıcı: Faz 13 build + Vercel redeploy sonrası Studio app'inde "Site Analizi" yok (logout + app kapat/aç dahil). Teşhis (`Butik_Studio` git):
+
+- `git status` → `M src/App.tsx`, `M src/components/Nav.tsx`, `M vercel.json`, `M .env.example`, `M README.md`, `?? src/pages/AnalyticsPage.tsx` — **hepsi commit EDİLMEMİŞ**; `origin/main` = `d325562` (Faz 10/11 build'i, AnalyticsPage YOK).
+- Vercel GitHub remote'undan deploy eder → "Redeploy" eski commit'i derledi (build logu **1633 modül** = eski kod; yeni sayfa dahil değil). PWA (`registerType:"autoUpdate"`) cache sorunu DEĞİL — kod remote'a hiç gitmemiş.
+- Kod kalitesi tamam: `AnalyticsPage.tsx` (boş-durum + iframe + "Yeni sekmede aç"), Nav/route/CSP `frame-src https://cloud.umami.is` yerinde; `npm run check` (tsc+eslint+prettier) EXIT 0 (bağımsız doğrulama).
+- **1. adım — commit/push eksikti:** çözüm `git add -A && git commit && git push origin main`. Ders: "Vercel Redeploy" yerel değişiklikleri değil, son PUSH'lanmış commit'i derler.
+- **2. adım — KULLANICI push etti ama VERCEL DEPLOY'U ENGELLEDİ (git e-postası):** commit author `egebaris@Eges-MacBook-Air.fritz.box` (otomatik hostname e-postası) GitHub hesabıyla eşleşmediğinden Vercel Hobby "Deployment Blocked: commit email could not be matched" verdi. Kök neden: `git config` local+global user.email **BOŞ** → git `user@hostname` uydurdu. **ÇÖZÜM:** `git config --global user.email "128372073+egebarisacar@users.noreply.github.com"` (GitHub numeric id `128372073`, API'den; noreply e-postası hesaba garantili bağlı) + `git commit --amend --reset-author --no-edit` + `git push --force-with-lease origin main` → geçerli-e-postalı HEAD → Vercel deploy eder. (Vitrin/GitHub Pages bu kontrolü yapmadığından yalnız Studio/Vercel etkilendi.)
+
+### Faz 14 planlandı — "En Çok İlgi Gören Ürünler" (Umami paylaşım-API'si — ÜCRETSİZ)
+
+Kullanıcı: hangi ürün SAYFASININ en çok tıklandığını gösteren ayrı yerel tablo; **Pro/API anahtarı İSTEMİYOR.** Tarayıcı (claude-in-chrome, kullanıcı izniyle) + curl araştırması 2026-07-08:
+
+- **Umami hesabı EU bölgesinde** (`cloud.umami.is/analytics/eu/...`); tek website "Butik" (`30592719-...`); paylaşım "Studio" zaten aktif: `https://cloud.umami.is/share/25W9Phc7jchqqDlj`.
+- **Paylaşım panosunun veri akışı çözüldü (ağ izleme):** share sayfası `gateway-eu.umami.is/api/websites/{id}/metrics?type=path` çağırır; auth = `x-umami-share-token` (631-char JWT) + `x-umami-share-context: 1`. Token: `GET gateway-eu.umami.is/api/share/{shareId}` → `{token, websiteId, shareType}` (ANAHTARSIZ, anonim, curl'le kanıtlı sunucu-taraflı).
+- **KANIT (anonim curl):** `type=path` → `[{"x":"/manavgat-butik/tr/urun/keten-midi-elbise","y":1},...]`; `type=event` → `[{"x":"dil-degisimi","y":7}]`. Gateway CORS `access-control-allow-origin: *` + `allow-headers: *` (OPTIONS 204) → **Studio tarayıcıdan DOĞRUDAN çağırabilir.**
+- **Sonuç:** API anahtarı/Pro/Edge Function/sır GEREKMEZ. Token herkese açık share'den türer (sır değil). shareId `VITE_UMAMI_SHARE_URL`'den. Eşleme: URL `/urun/{slug}` (diller toplanır) → `products.slug` (jsonb `name.tr`); olay `satin-al-tiklama-{slug}`/`whatsapp-urun-{slug}`. **Yeni DB/migration/RLS/Edge YOK — yalnız Studio.** Risk: iç (belgesiz) API → değişirse Faz 13 iframe'i yedek.
+- **Reddedilen Edge Function + API anahtarı planı:** ilk taslak `umami-stats` Edge Function + `UMAMI_API_KEY`'di; ücretsiz paylaşım-API'si bulununca GEREKSİZ oldu (kullanıcı Pro istemiyor). Bölüm 95 buna göre yeniden yazıldı.
+
+### Plan (yalnız .md — planlama oturumu)
+
+PLAN.md: Faz Takibi'ne Faz 14 + Faz 13 fix notu; **Bölüm 95** yeniden yazıldı (14A `lib/umami-share.ts` client-side paylaşım-API, 14B `AnalyticsPage` görünüm anahtarı + tablo, 14C `vercel.json` CSP `connect-src` gateway + README, 14K basit kullanıcı adımı, Planlanmayanlar, Builder Komutu). CONTEXT §8 (1.02) + §9 + üst satır. İnşa BUILDER; canlı tablo kanıtı push+redeploy sonrası (14K).
+
+---
+
+## Faz 13 (13A-13D) İNŞA EDİLDİ — Studio "Site Analizi" (Umami gömülü panosu) (2026-07-08, build oturumu)
+
+Builder Faz 13'ü (Bölüm 94) 13A→13B→13C→13D sırasıyla uyguladı. Yalnız `Butik_Studio` repo'su + vitrin `README.md` tek satır değişti; vitrin uygulama kodu/Supabase/migration/Edge Function'a DOKUNULMADI.
+
+- **13A:** `Butik_Studio/src/pages/AnalyticsPage.tsx` (YENİ) — `shareUrl` boşsa `BarChart3` ikonlu editoryal boş-durum (2 adım yönerge + "sır değil" notu, `PublishPage` bilgi-kutusu deseni); doluysa başlık + "Yeni sekmede aç" (`ExternalLink`) + `sandbox`'sız iframe (`title`, `loading=lazy`, `height:calc(100dvh - 150px)`, `minHeight:520`). `ST.pageTitle/pageWrap/mutedText` token'ları kullanıldı. Ek: `src/vite-env.d.ts`'e `VITE_UMAMI_SHARE_URL?: string` eklendi (tsc için gerekli tip bildirimi — `ImportMetaEnv` kapalı arayüz).
+- **13B:** `App.tsx` → `<Route path="analiz" element={<AnalyticsPage />} />` (`yayinla`'dan sonra, `*` catch-all'dan önce). `Nav.tsx` → `BarChart3` import + `NAV_ITEMS` sonuna `{ to: "/analiz", label: "Site Analizi", icon: BarChart3 }`.
+- **13C:** `vercel.json` CSP'ye `manifest-src 'self';` ile `frame-ancestors 'none';` arasına `frame-src https://cloud.umami.is;` eklendi (başka direktif değişmedi, `frame-ancestors 'none'` kaldı). `.env.example`'a `VITE_UMAMI_SHARE_URL` satırı + "sır değil" yorumu eklendi.
+- **13D:** Studio README'ye "Site Analizi" bölümü (Share URL alma + Vercel env/redeploy + yerel dev notu + cihaz doğrulama adımı) + Modüller/Env tablo satırları eklendi. Vitrin `README.md` satır 6 (Umami) "Nasıl alınır" hücresine Share URL/`VITE_UMAMI_SHARE_URL` cümlesi eklendi.
+
+**KANIT:** `cd Butik_Studio && npm run check` (tsc+eslint+prettier) EXIT 0; `npm run build` EXIT 0; `grep -n "frame-src https://cloud.umami.is" vercel.json` eşleşti; `grep -n "Site Analizi" src/components/Nav.tsx` + `grep -n '"analiz"' src/App.tsx` eşleşti; `dist/sw.js`+`dist/workbox-*.js`'de `umami` YOK (PWA precache/runtime-cache'e dokunulmadı doğrulandı — DEĞİŞMEZ korundu); vitrin `npx prettier --check README.md` ve `npx prettier --check PLAN.md` temiz.
+
+**DÜRÜSTLÜK — 13K YAPILMADI:** iframe'in gerçekten render olduğu tarayıcı/cihaz kanıtı kullanıcı yetkisindeki adımlara bağlıdır (Umami Share URL etkinleştirme → Vercel env `VITE_UMAMI_SHARE_URL` → Redeploy → iPhone/Mac Studio app'inde görsel doğrulama). tsc/build EXIT 0 bu adımın YERİNE GEÇMEZ; PLAN Bölüm 94'te 13A-13D kutuları kanıtla işaretlendi, 13K işaretsiz bırakıldı.
+
+---
+
+## Faz 13 PLANLANDI — Studio "Site Analizi" (Umami gömülü panosu) (2026-07-07, planlama oturumu)
+
+### Talep + karar
+
+Kullanıcı: canlı Umami trafiğini Studio app'inde "Site Analizi" başlığı altında görmek. `AskUserQuestion` ile iki yol sunuldu → kullanıcı **gömülü paylaşım panosu (iframe)**'yi seçti; yerel-çizim + Umami API anahtarı (Edge Function proxy) alternatifi REDDEDİLDİ.
+
+### Araştırma (WebFetch/WebSearch + curl)
+
+- **Umami Cloud API (reddedilen A yolu için kayıt):** base `https://api.umami.is/v1`; auth `x-umami-api-key` başlığı; anahtar Umami Cloud → Settings → API keys → Create key; `/websites/:id/stats` yanıtı DÜZ sayı (`{pageviews,visitors,visits,bounces,totaltime}` + opsiyonel `comparison`); metrics `type=url|referrer|country|event…`. Hobby ücretsiz planda API anahtarının açık olup olmadığı dokümanda NET DEĞİL → A seçeneğine "Pro'ya kilitli olabilir" uyarısı kondu.
+- **iframe yolu (seçilen) — çerçeveleme kanıtı:** `curl -sSI https://cloud.umami.is` → `content-security-policy: …; frame-src 'self' http: https:; frame-ancestors *` **+** `x-frame-options: SAMEORIGIN`. Çelişki; modern tarayıcı (Safari 15.4+ dahil) CSP `frame-ancestors`'ı önceler (MDN/spec) → cross-origin gömme İZİNLİ. `ALLOWED_FRAME_URLS` yalnız self-host build-anı env'i (Cloud'da ayarlanamaz) ve GEREKMEZ.
+- **CSP analizi (Studio):** `vercel.json` CSP'sinde `frame-src` YOK → `default-src 'self'` iframe'i engeller → tek satır `frame-src https://cloud.umami.is` eklenir; `frame-ancestors 'none'` (bizim sayfamız) KALIR; `connect-src` değişmez (iframe kendi origin'inde ağ yapar); `index.html`'de meta CSP YOK (tek kaynak vercel.json).
+
+### Plan (yalnız .md — planlama oturumu kuralı)
+
+PLAN.md: Faz Takibi'ne Faz 13 satırı + YENİ **Bölüm 94** (13A `AnalyticsPage`, 13B rota `/analiz`+nav "Site Analizi", 13C CSP+`.env.example`, 13D README'ler, 13K kullanıcı adımları, "Planlanmayanlar", Builder Başlatma Komutu). CONTEXT §8 (1.00 girişi) + §9 (Faz 13 builder+kullanıcı) + üst "Son güncelleme". Bu kayıt.
+
+### Kapsam / değişmezler
+
+Yalnız Studio repo (`AnalyticsPage.tsx` + `App.tsx` + `Nav.tsx` + `vercel.json` + `.env.example` + README) + vitrin README tek satır; **DB/RLS/migration/Edge Function YOK**. Share URL SIR DEĞİL (herkese açık link) → istemciye gömülür, "sır yalnız Edge" değişmezi ihlal EDİLMEZ. iframe `sandbox`'sız (birinci-taraf allowlist). "Yeni sekmede aç" yedeği + deploy-sonrası cihaz doğrulaması (Safari kenar durumu). İnşa BUILDER (Sonnet).
+
+### Kanıt sınırı (DÜRÜSTLÜK)
+
+Planlama sandbox'ında tarayıcı yok; iframe'in gerçek render'ı yalnız deploy-sonrası cihazda doğrulanır (13K/3). Kod tarafı kapanışı = Studio `npm run check && npm run build` EXIT 0 + `grep` (frame-src / "Site Analizi") — build "tamam" demez, cihaz kanıtı ayrı.
+
+---
+
+## Umami analitik aktifleştirildi + canlıya alma runbook'u TAMAMLANDI (2026-07-07)
+
+Kullanıcı umami.is'te ücretsiz hesap açtı (Website "Butik", ID `30592719-04ff-45b5-8c30-15effc918820`, domain `egebarisacar.github.io`) ve GitHub repo Settings → Actions → **Variables**'a `NEXT_PUBLIC_UMAMI_SRC=https://cloud.umami.is/script.js` + `NEXT_PUBLIC_UMAMI_WEBSITE_ID` ekledi. Kod tarafı zaten hazırdı (bakım oturumu/PLAN 93C: `layout.tsx` + `deploy.yml` env passthrough) — ek kod/push GEREKMEDİ. Kullanıcı Studio'dan "Vitrini yeniden inşa et" dedi → deploy.yml rebuild aldı → **canlı doğrulama:** `curl https://egebarisacar.github.io/manavgat-butik/tr` çıktısında `"src":"https://cloud.umami.is/script.js","data-website-id":"30592719-04ff-45b5-8c30-15effc918820"` grep'lendi (doğru ID, doğru script). Analitik CANLI ve VERİ TOPLUYOR.
+
+**Bununla PLAN Bölüm 93K (canlıya alma runbook'u) UÇTAN UCA TAMAMLANDI:** vitrin (GitHub Pages) + Studio (Vercel PWA, iPhone/Mac'e app olarak kurulu) + Studio "Yayınla" → trigger-rebuild zinciri (2026-07-07'de bayat-JWT kökeniyle çözülmüştü) + analitik (Umami) hepsi canlı ve kanıtlı. Kalan tek açık kalem operasyonel: sohbete iki kez yazılmış olan `GITHUB_PAT`in rotasyonu (acil değil, kullanıcı uygun zamanda: GitHub'da eski token sil → yenisini üret → `supabase secrets set GITHUB_PAT="yeni"`).
+
+---
+
 ## Yasal metin iyileştirme (2026-07-07)
 
 **EK (aynı gün):** Kullanıcı kararıyla görünür "avukat kontrolü" şerhi kaldırıldı: `app/[locale]/yasal/page.tsx` disclaimer kutusu silindi; `legal.disclaimer` anahtarı 5 sözlükten birden çıkarıldı (audit 4×69 OK); seed'deki 4 metnin "Şerh:" son satırları + `LEGAL_DISCLAIMER_TR` sabiti kaldırıldı (yerine kod yorumu: avukat onayı tavsiyesi PLAN 42'de kayıt olarak durur). KANIT: TEST_P 16/16 yeşil. NOT: canlı DB'deki eski metinlerin sonundaki "Şerh:" satırı, kullanıcı yeni metinleri Studio'dan yapıştırınca kendiliğinden gidecek (yeni taslaklarda yok).
