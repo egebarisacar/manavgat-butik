@@ -2,6 +2,99 @@
 
 ---
 
+## Faz 15 (15A-15H) İNŞA EDİLDİ — Studio Site Analizi yerelleştirme + PWA "Güncelleme Var" + tam Türkçe (2026-07-08, build oturumu)
+
+Builder Faz 15'i (Bölüm 96) 15A→15B→15C→15D→15E→15F→15G→15H sırasıyla, KESİNTİSİZ (oturum ayrılığı gerekmedi) uyguladı. YALNIZ `Butik_Studio` repo'su değişti; vitrin kodu/DB/migration/Edge Function/olay adlarına (`satin-al-tiklama-{slug}`/`whatsapp-urun-{slug}`) DOKUNULMADI. Yeni bağımlılık/sır YOK.
+
+### 15A — PWA `registerType:"prompt"` + build damgası
+
+`vite.config.ts`: `registerType:"autoUpdate"`→`"prompt"` (manifest/workbox/runtimeCaching AYNEN kaldı); üst düzey `define:{ __APP_BUILD__ }` eklendi (tarih + `VERCEL_GIT_COMMIT_SHA` kısa SHA, yerelde "local"). **API doğrulama** (spec zorunluydu): `node_modules/vite-plugin-pwa/dist/index.js` okundu — `injectRegister:"auto"` (varsayılan), `virtual:pwa-register/react` import edildiğinde plugin `useImportRegister=true` tespit edip `injectRegister`'ı otomatik `false` yapıyor → elle ayar GEREKMEDİ, çift-kayıt riski yok.
+
+**DEVİASYON (kanıtla, spec metninden sapma):** spec'in doğrulama satırı `dist/registerSW.js` üretileceğini varsaymıştı; gerçekte React hook kullanıldığından (`useImportRegister=true`) bu dosya HİÇ ÜRETİLMEZ — SW kayıt mantığı doğrudan ana JS paketine gömülür. Kanıtlandı: `grep -o "workbox-window\|register(" dist/assets/index-*.js` eşleşti (2 register + 1 workbox-window); `dist/sw.js`+`workbox-*.js` normal üretildi; `dist/index.html`'de ayrı register script'i YOK (beklenen, doğru davranış).
+
+### 15B — `ReloadPrompt` bileşeni + montaj
+
+YENİ `src/components/ReloadPrompt.tsx`: `useRegisterSW` (`onRegisteredSW`'de saatlik `registration.update()`), `needRefresh` iken sabit-konumlu toast (`RefreshCw` ikonu + "Yeni sürüm hazır." + "Yenile"/"Kapat"), `zIndex:60`, `env(safe-area-inset-bottom)` payı, `ST.btnPrimary`/`ST.btnIcon` + inline stil. `App.tsx`'te `<ReloadPrompt/>` `BrowserRouter` içi, `AuthGuard` DIŞI kardeş olarak monte edildi (login ekranında da görünür). `vite-env.d.ts`'e `/// <reference types="vite-plugin-pwa/react" />` + `declare const __APP_BUILD__: string;` eklendi.
+
+### 15C — Sürüm damgası + 15D — README
+
+`Nav.tsx`: "Çıkış Yap" altına `sürüm {__APP_BUILD__}` (10px taupe, ince ayraç). `README.md`: "Güncellemeler / Sürüm" bölümü (Yenile bildirimi + bir defalık cihaz cache temizliği notu + damga açıklaması) + "App Olarak Kurulum" bölümündeki eski `autoUpdate` referansı güncellendi.
+
+### 15E — "Genel Pano" iframe → YEREL pano
+
+`umami-share.ts`: token-değişim mantığı `shareContext()` yardımcısına çıkarıldı; `fetchProductInterest` bunu kullanacak şekilde refactor edildi (davranış birebir aynı — ayrı review turunda doğrulandı). YENİ `fetchOverview(shareUrl, range)`: aynı context ile PARALEL `stats` + `pageviews` (günlük seri) + 8 breakdown (`path`/`referrer`/`browser`/`os`/`device`/`country`/`city`/`event`), hepsi `resp.ok` denetimli, başarısız → `[]`/`null` (kısmi veri, tam çökme yok). **Canlı gateway curl'üyle response şekilleri DOĞRULANDI** (shareId `25W9Phc7jchqqDlj`, Bölüm 96'da zaten belgeli): `stats` → düz sayılar `{pageviews,visitors,visits,bounces,totaltime,comparison}`; `pageviews?unit=day` → `{pageviews:[{x,y}],sessions:[{x,y}]}`; `metrics?type=path|referrer|browser|os|device|country|city|event` → `[{x,y}]`; **`type=url` gerçekten 400 verdi** (spec uyarısı doğrulandı, `type=path` kullanıldı). `AnalyticsPage` `GeneralDashboard` tamamen yeniden yazıldı: iframe KALKTI, yerine özet kart şeridi (Ziyaretçi/Görüntülenme/Ziyaret/Hemen Çıkma %/Ort. Süre mm:ss) + günlük görüntülenme mini-bar (saf CSS `div`, kütüphane YOK) + 8 tablo (`MetricTable`, boş → "Henüz veri yok") + "Umami'de aç" yeni-sekme yedeği (gömme YOK) + yükleniyor/hata/"Tekrar dene". `vercel.json`'dan ölü `frame-src https://cloud.umami.is;` KALDIRILDI (`connect-src … gateway-eu.umami.is` + `frame-ancestors 'none'` KALDI).
+
+### 15F — Aralık 7/14/30/90/180/365 + paylaşılan seçici
+
+`Range` 3'ten 6 değere genişletildi; aralık state'i `ProductInterestView`'dan `AnalyticsPage`'e taşındı, HEM Genel Pano HEM Ürün İlgisi prop olarak alıyor (tek seçici, `flexWrap:"wrap"`, 6 buton).
+
+### 15G — "Satın-Al" → "Shopier'e Giden"
+
+Yalnız Ürün İlgisi tablosu sütun başlığı; olay adı (`satin-al-tiklama-{slug}`)/veri/vitrin DEĞİŞMEDİ. Tablo altına küçük açıklama ipucu eklendi.
+
+### 15H — Tam Türkçe karakter taraması
+
+~16 dosyanın TAMAMI (App/AuthGuard/Nav/Layout + 11 sayfa + ilgili sabitler) tek tek okunup ASCII-katlanmış Türkçe metin (Urunler/Cikis/Yukleniyor/Tasarim/Icerik/Magaza/Duzenle/Aciklama/Baslik/Sifre/Giris/Gorsel/Siralama/Kategori... + hata mesajları + `confirm()`/`alert()` metinleri + aria-label'lar + placeholder'lar) düzgün Türkçe'ye çevrildi. SADECE kullanıcı-görünür metin — kod tanımlayıcı/obje anahtarı/olay-adı/slug/enum değeri (`kadin`/`gender`/`fiyat` vb.) DOKUNULMADI. AnalyticsPage.tsx zaten 15E-15G'de düzgün Türkçe yazıldığından ayrıca taranmadı (tek seferde doğru yazıldı).
+
+### Yüksek-riskli diff gözden geçirme (SW/önbellek + CSP — spec zorunluydu)
+
+İki bağımsız subagent turu (Agent tool, arka planda paralel) diff'i inceledi:
+
+- **PWA/SW turu:** 4 aday bulundu. **1 GERÇEK BUG (düzeltildi):** `vite.config.ts`'te `__APP_BUILD__` fallback'i `process.env.VERCEL_GIT_COMMIT_SHA?.slice(0,7) ?? "local"` yazılmıştı — Vercel'de değişken tanımlı ama BOŞ STRİNG olursa (`?.slice(0,7)` → `""`, nullish değil) `?? "local"` devreye GİRMEZ, bozuk damga (`"2026-07-08 "`) üretilir. Bu tam olarak AGENTS.md/SKILL.md kural 7/14'ün uyardığı sınıf. **Düzeltme:** `(process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0,7) || "local"` → boş-string simülasyonuyla (`VERCEL_GIT_COMMIT_SHA="" npx vite build`) doğrulandı, artık doğru `"2026-07-08 local"` üretiyor. Diğer 3 bulgu (StrictMode'da dev-only çift `setInterval`, `updateServiceWorker(true)`'nin artık no-op argüman olması, `vite-plugin-pwa/react` referansının teknik olarak gereksiz olması) incelendi: ilk ikisi spec'in BİREBİR yazdığı kod + vite-plugin-pwa'nın kendi önerdiği desen (kütüphane belgelerindeki React örneği aynısını yapıyor) olduğundan DOKUNULMADI; üçüncüsü de spec'in açıkça istediği satır olduğundan KORUNDU (zararsız, spec BİREBİR).
+- **Analytics turu:** `fetchOverview`'daki `Promise.all` sırası/destructuring, `resp.ok` denetimleri, `shareContext` hata semantiği korunumu, range-lifting sonrası `useCallback`/`useEffect` bağımlılıkları, bölme-sıfır korumaları, CSP/iframe tutarlılığı tek tek doğrulandı — HİÇBİRİNDE gerçek bug bulunmadı. Tek düşük-önem gözlem: `GeneralDashboard.load`'da hızlı ardışık aralık tıklamalarında eski yanıtın yeniyi ezebileceği (request-cancellation guard yok) — bu, `ProductInterestView`'de zaten var olan kabul edilmiş desenin yeni bir örneği; KAPSAM KİLİDİ gereği (ekstra savunma kodu istenmedi) DOKUNULMADI.
+
+### Doğrulama (kapanış)
+
+`cd Butik_Studio && npm run check && npm run build` EXIT 0 (review-fix sonrası tekrar çalıştırıldı) + tüm PLAN Bölüm 96 grep kanıtları eşleşti (`__APP_BUILD__` dist'te BOŞ/çözülmüş, `frame-src` BOŞ, `iframe` BOŞ, `fetchOverview` eşleşti, `Shopier'e Giden` eşleşti, `180d` eşleşti, Türkçe kalıntı taraması BOŞ, `dist/sw.js`+`workbox-*.js`'de `umami`/`gateway` YOK).
+
+**DÜRÜSTLÜK:** prompt'un cihazda gerçekten çıktığı, "Yenile"nin gerçekten yeni sürümü getirdiği, Genel Pano'nun gerçek veriyle dolduğu ve Türkçe glif render'ının (ğ/ş/ı/İ) doğru göründüğü kanıtı — bunların hepsi cihaz doğrulaması gerektirir (15K, kullanıcı yetkisi: commit+push → Vercel redeploy → bir defalık cache temizliği → görsel kontrol). Bu oturum yalnız KOD kanıtı sağladı (tsc/eslint/prettier/build EXIT 0 + grep'ler); PLAN Bölüm 96 15A-15H kutuları bu temelde işaretlendi, 15K işaretsiz bırakıldı.
+
+**Git commit/push YAPILMADI** (proje kuralı: git commit/push önce kullanıcıya sorulur; bu build oturumunda sorulmadı/istenmedi).
+
+---
+
+### Talep
+
+Kullanıcı: "Studio app'te Pano/Ürünler/Kategoriler var ama **Site Analizi** için sayfa yok; Umami verisini nerede göreceğim? Faz 13/14'te inşa edilen veri akışı o sayfada görünmeli; eksik varsa tamamla, kurallara uygun planla, Sonnet komutunu ver, MD'leri güncelle."
+
+### Teşhis — sayfa YOK DEĞİL; canlı ve veriyle dolu (kod/deploy/veri SAĞLAM)
+
+`Butik_Studio` çalışma kopyası + git + canlı Vercel + Umami gateway bağımsız denetlendi:
+
+- **Kod var:** `src/pages/AnalyticsPage.tsx` iki görünüm (Faz 14 "Ürün İlgisi" tablo [varsayılan] + Faz 13 "Genel Pano" iframe); `src/components/Nav.tsx` `NAV_ITEMS` sonunda `{ to:"/analiz", label:"Site Analizi", icon:BarChart3 }`; `src/App.tsx` `<Route path="analiz">`; `src/lib/umami-share.ts` gateway çağrısı. `git status` temiz; `origin/main` HEAD `a0bbc6b` (Faz 14, author `egebarisacar@users.noreply.github.com` — geçerli). Studio `npm run check` (tsc+eslint+prettier) EXIT 0.
+- **Sayfa canlıda (üretim paketi grep):** `curl https://butik-studio.vercel.app/assets/index-ozhgDGzu.js` (532 KB) → "Site Analizi"×6, "Genel Pano"×2, "Urun Ilgisi", "gateway-eu.umami.is", "Goruntulenme", "satin-al-tiklama", "analiz"×2 GEÇİYOR → nav + rota + iki görünüm DEPLOY EDİLMİŞ.
+- **Env deploy'da gömülü:** aynı pakette `25W9Phc7jchqqDlj` + `cloud.umami.is/share` GEÇİYOR → `VITE_UMAMI_SHARE_URL` Vercel'de set, build-anı gömülü → sayfa **gerçek veri** gösterir (boş-durum değil).
+- **Veri akışı uçtan uca (anonim curl):** `GET gateway-eu.umami.is/api/share/25W9Phc7jchqqDlj` → token (631-char) + `websiteId 30592719-04ff-45b5-8c30-15effc918820` + `shareType 1`; `metrics?type=path&startAt&endAt&limit=200` (+ share header'ları) → `[{"x":"/manavgat-butik/tr","y":5},…,{"x":"/manavgat-butik/tr/urun/keten-midi-elbise","y":1}]`; `type=event` → `[{"x":"dil-degisimi","y":7}]`. (Satın-Al/WhatsApp olayları henüz tıklanmadığı için yok — normal.)
+
+### Kök neden — cihaz PWA bayat-önbelleği
+
+Kod remote'da, deploy canlı, veri akıyor, git/e-posta zinciri temiz (Faz 13 CANLI-FIX `a2765cf`'te çözülmüş). Geriye **tek olasılık:** kullanıcının cihazına KURULU Studio PWA'sı, `vite.config.ts` `registerType:"autoUpdate"` SW'sinin precache'lediği ESKİ app kabuğunu sunuyor. `autoUpdate` sessiz güncelleme yapar ama (a) iOS standalone PWA'da güncelleme tespiti/reload GÜVENİLMEZ, (b) kullanıcıya GÖRÜNÜR sinyal/tetik YOK → her deploy sonrası app bayat kalır, haber veren hiçbir şey yok. Bu, kullanıcının "birkaç sefer" bildirdiği tekrarlayan "göremiyorum" sınıfının kökü. (NOT: Faz 13 CANLI-FIX kaydındaki "PWA cache DEĞİL" o an kod remote'a HİÇ gitmemişti — artık canlı olduğundan tanı PWA cache'e döner.)
+
+### Çözüm — Faz 15 (yalnız .md planlandı; İNŞA BUILDER)
+
+Studio PWA'ya GÖRÜNÜR "Yeni sürüm hazır → Yenile" bildirimi (prompt) + sürüm damgası. **Zorunlu kısıt: sessiz otomatik reload YOK** (içerik editörü ProductFormPage kaydedilmemiş veri taşıyabilir → reload yalnız kullanıcı "Yenile"ye basınca; `registerType:"prompt"`). 15A `vite.config.ts` `registerType:"prompt"` + `define __APP_BUILD__` (tarih+`VERCEL_GIT_COMMIT_SHA`); 15B YENİ `src/components/ReloadPrompt.tsx` (`virtual:pwa-register/react` `useRegisterSW`, `needRefresh` toast + saatlik `update()`) + `App.tsx` montaj (AuthGuard dışı) + `vite-env.d.ts` react ref; 15C `Nav.tsx` sürüm damgası + `vite-env.d.ts` `declare const __APP_BUILD__`; 15D README; 15K bir defalık cihaz cache temizliği + push/redeploy.
+
+**KAPSAM / DEĞİŞMEZLER:** YALNIZ `Butik_Studio`; vitrin/DB/Edge Function DOKUNULMAZ; **yeni bağımlılık YOK** (`virtual:pwa-register/react` zaten `vite-plugin-pwa`'da → kullanıcı onayı gerekmez), **yeni sır/env YOK**, **CSP değişmez**; Faz 13/14 dosyaları (`AnalyticsPage.tsx`/`umami-share.ts`/`vercel.json`) DEĞİŞMEZ — additive; emoji yasak/yalnız lucide-react; ST token'ları. `vite-plugin-pwa` API'si `node_modules` ile doğrulanacak.
+
+**DEVİASYON (bilinçli, kayıt):** Faz 13 (Bölüm 94 "Planlanmayanlar") "`vite.config.ts` PWA config'ine DOKUNULMAZ" demişti — o kısıt **iframe polling / cloud.umami.is precache** içindi; Faz 15'teki `registerType:"prompt"` + `define` değişikliği **app-kabuğu güncelleme sinyali** içindir (ortogonal, gerekçeli). Precache/runtime-cache (`workbox` supabase-cache), `globPatterns` ve manifest DEĞİŞMEZ. SW/önbellek yüksek-riskli → build oturumu kapanışında diff ayrı gözden geçirme turuyla kontrol edilir.
+
+### Ek kapsam (kullanıcı, AYNI oturum) — Site Analizi yerelleştirme + tam Türkçe
+
+Kullanıcı Faz 15'e 4 ek istedi; dördü de bu oturumda FİZİBİL bulundu (curl/grep). Bu, yukarıdaki "15A-15D KAPSAM"daki "Faz 13/14 additive / CSP değişmez" kısıtını GENİŞLETİR (Faz 13/14 dosyaları artık kullanıcı isteğiyle değişir).
+
+- **15E — "Genel Pano" iframe→YEREL:** Umami websitesi görüntüsü yerine app estetiğinde özet kartlar + ayrı tablolar. **Fizibilite (paylaşım-API anonim curl):** `stats` → `{pageviews:25,visitors:5,visits:5,bounces:2,totaltime:2132,comparison}`; `pageviews?unit=day` → `{pageviews:[{x,y}],sessions:[{x,y}]}`; `metrics?type=referrer|browser|os|device|country|city|event` → hepsi `[{x,y}]` (browser chrome/safari/ios; country DE; city Werder/Munich). **`type=url` → 400** → sayfalar için `type=path` (kanıtlı). Uygulama: `umami-share.ts` `shareContext`+`fetchOverview`; `AnalyticsPage` `GeneralDashboard` iframe→yerel + "Umami'de aç" yeni-sekme yedeği; `vercel.json`'dan artık ölü `frame-src https://cloud.umami.is` KALDIR (connect-src gateway KALIR).
+- **15F — aralıklar:** 7/30/365 güne ek 14 (2 Hafta)/90 (3 Ay)/180 (6 Ay); aralık AnalyticsPage düzeyine taşınır (Genel Pano + Ürün İlgisi paylaşır).
+- **15G — olay sütunları (takip DOĞRULANDI, vitrin grep):** `satin-al-tiklama-{slug}` Shopier linkinde (`app/[locale]/urun/[slug]/page.tsx:205` `<a href={product.shopier_url} target=_blank>` + `ProductCard.tsx:163/217`), `whatsapp-urun-{slug}` WhatsApp linkinde (`:217` + `ProductCard.tsx:123`) → ikisi de per-slug BASILIYOR (şu an 0: henüz tıklanmadı, yalnız `dil-degisimi` var). Sonuç: WhatsApp KALIR; "Satın-Al" başlığı **"Shopier'e Giden"** (olay = Shopier'e geçiş, satın alma garantisi değil — kullanıcının istediği anlam). Olay adı/vitrin DEĞİŞMEZ; yalnız Studio etiketi.
+- **15H — tam Türkçe:** Studio kullanıcıları yalnız Türk → tüm arayüz metni düzgün Türkçe. **Altyapı HAZIR:** `Butik_Studio/index.html` zaten `<html lang="tr">` + UTF-8; Montserrat/Playfair (Google css2 `@import`) latin-ext (ğ/ş/ı/İ) glifleri zaten sunar → font/charset değişmez. ~16 dosya (App/AuthGuard/Nav/Layout + 11 sayfa). SADECE görünür metin; kod tanımlayıcı/obje anahtarı/olay-adı/slug/CSS DEĞİŞMEZ; yeni Faz 15 metni zaten Türkçe. `text-transform:uppercase` lang=tr ile Türkçe kasa; JS casing → `toLocaleUpperCase("tr")`.
+
+**DEVİASYON (ek):** Faz 13 iframe kararı (Bölüm 94) + "Faz 13/14 additive" kısıtı kullanıcı 2026-07-08 ile SÜPERSEDE/gevşetildi; CSP `frame-src` kaldırılır (iframe gitti); grafik kütüphanesi eklenmez (mini-bar saf CSS). Precache/runtime-cache/manifest yine DEĞİŞMEZ. Yüksek-riskli (SW+CSP) → kapanışta ayrı diff gözden geçirme.
+
+### Plan (yalnız .md — planlama oturumu kuralı)
+
+PLAN.md: **Bölüm 96** YENİ + GENİŞLETİLDİ (Faz 15: kök-neden kanıtları + Ek kapsam bloğu + **15A-15D** PWA prompt/damga + **15E** Genel Pano yerel + **15F** aralıklar + **15G** Shopier etiketi + **15H** tam Türkçe + 15K + Planlanmayanlar + Builder Başlatma Komutu [15A→15H]) + Faz Takibi Faz 15 satırı güncellendi + Faz 13/14 "CANLI+VERİ DOĞRULANDI" notu. CONTEXT: üst "Son güncelleme" (+ ek kapsam) + §8 (1.04, +15E-15H) + §9 (ACİL Faz 15 builder 15A-15H + Faz 13 CANLI-FIX ÇÖZÜLDÜ). Bu kayıt. Kanıt sınırı (DÜRÜSTLÜK): planlama sandbox'ında cihaz yok; prompt/reload + iframe→yerel pano + Türkçe glif görsel kanıtı yalnız push+redeploy sonrası cihazda (15K) — kod kapanışı = Studio `npm run check && npm run build` EXIT 0.
+
+---
+
 ## Faz 14 (14A-14C) İNŞA EDİLDİ — Studio "Ürün İlgisi" (Umami paylaşım-API'si) (2026-07-08, build oturumu)
 
 Builder Faz 14'ü (Bölüm 95) 14A→14B→14C sırasıyla uyguladı. YALNIZ `Butik_Studio` repo'su değişti; vitrin kodu/DB/migration/Edge Function'a DOKUNULMADI. Sır/API anahtarı/Edge Function YOK — Umami'nin herkese açık paylaşım-token'ı client-side kullanıldı.
