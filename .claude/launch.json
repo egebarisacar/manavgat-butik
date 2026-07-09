@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vitrin-dev",
+      "runtimeExecutable": "/bin/bash",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=\"/opt/anaconda3/envs/manavgat-butik/bin:$PATH\"; exec npm run dev"
+      ],
+      "port": 3000
+    }
+  ]
+}

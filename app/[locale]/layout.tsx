@@ -18,6 +18,7 @@ import { Header } from "@/components/store/Header";
 import { Footer } from "@/components/store/Footer";
 import { WhatsAppButton } from "@/components/store/WhatsAppButton";
 import { MotionProvider } from "@/components/store/MotionProvider";
+import { AutoLocaleRedirect } from "@/components/store/AutoLocaleRedirect";
 
 // Bilinen token adları (allow-list) — DB'den gelen anahtar adı CSS değişkeni olur;
 // bilinmeyen anahtar yok sayılır (stored-XSS sınırı tamamlayıcı katman).
@@ -151,6 +152,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
+      <AutoLocaleRedirect currentLocale={locale} />
       {themeCSS && <style suppressHydrationWarning>{themeCSS}</style>}
       {!isPreview && umamiSrc && umamiId && (
         <Script defer src={umamiSrc} data-website-id={umamiId} />

@@ -4,9 +4,15 @@
  *
  * Önizleme fixture'larına dayanır: keten-midi-elbise (CAT_ELBISE, ilgili ürün:
  * bohem-maxi-elbise) ve "Hasır Omuz Çantası" (TR-katlama araması için).
+ *
+ * FAZ 16 (16E) NOTU: bu dosyadaki tüm testler /tr sayfalarını hedefler;
+ * context dili tr-TR'ye sabitlenerek AutoLocaleRedirect'in (varsayılan en-US
+ * context'te /tr'yi /en'e atmasının) testleri kırması engellenir.
  */
 
 import { test, expect } from "@playwright/test";
+
+test.use({ locale: "tr-TR" });
 
 test.describe("Ürün detay sayfası", () => {
   test("/tr/urun/keten-midi-elbise yüklenir: h1 + fiyat + JSON-LD", async ({ page }) => {

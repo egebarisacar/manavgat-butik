@@ -14,6 +14,12 @@
  * B4 K-10 REGRESYON: tr→en geçişi sonrası layout katmanı da EN olmalı
  * (header "Collection" görmeli; router.replace yerine window.location.assign —
  * A2 fix; bu test A2 olmadan KIRMIZI yanar).
+ *
+ * FAZ 16 (16E) NOTU: AutoLocaleRedirect artık varsayılan en-US Playwright
+ * context'inde /tr → /en'e sessizce yönlendirir. Bu dosyadaki testler ya
+ * context dilini tr-TR'ye sabitler (test.use) ya da goto ÖNCESİ
+ * localStorage.mb_locale_pref'i tohumlar (addInitScript) — pref bekçisi
+ * navigator'dan önceliklidir, otomatik yönlendirmeyi devre dışı bırakır.
  */
 
 import { test, expect, type Page } from "@playwright/test";
@@ -43,6 +49,11 @@ async function openLangMenuAndPick(page: Page, locale: string) {
 // ── Adım grubu A: Ardışık geçişler ───────────────────────────────────────────
 
 test.describe("Dil değiştirici — Header tıklama (K-4 + K-10 regresyon)", () => {
+  // 16E: bu bloktaki her test /tr'den başlar — context dilini tr-TR'ye
+  // sabitleyerek AutoLocaleRedirect'in ilk goto'yu /en'e atmasını engelliyoruz.
+  // Sonraki geçişler switchLocale'in kendi mb_locale_pref yazımıyla korunur.
+  test.use({ locale: "tr-TR" });
+
   test("tr → en → de ardışık geçişler 404 üretmez", async ({ page }) => {
     await page.goto("/tr", { waitUntil: "domcontentloaded" });
     await expect(page).toHaveURL(/\/tr/);
@@ -119,9 +130,11 @@ test.describe("Dil değiştirici — Header tıklama (K-4 + K-10 regresyon)", ()
   test("B4 — K-10: tr→en sonrası layout katmanı EN olmalı", async ({ page }) => {
     await page.goto("/tr", { waitUntil: "domcontentloaded" });
 
-    await page.click(LANG_BTN);
-    await page.waitForSelector(langOpt("en"), { state: "visible", timeout: 5000 });
-    await page.click(langOpt("en"));
+    // K-11 deseni: bu test daha önce elle click+waitForSelector yapıyordu
+    // (hydration bitmeden tıklama → dropdown açılmadan 5sn timeout, Faz 16
+    // TEST_P koşusunda kırmızı yandı) — dosyanın diğer testleriyle tutarlı
+    // olarak toPass retry helper'ına taşındı.
+    await openLangMenuAndPick(page, "en");
     await page.waitForURL(/\/en(?:\/|$|\?)/, { timeout: 8000 });
 
     // Tam sayfa yüklemesi (A2) sayesinde header nav EN locale ile gelir
@@ -144,6 +157,16 @@ test.describe("Dil değiştirici — URL doğrulama + B2 negatif kanıt", () => 
     test(`${pg.name}: tüm dillere doğrudan geçiş 200 döndürür`, async ({ page: pw }) => {
       for (const locale of ["tr", "en", "de", "ru", "uk"] as const) {
         const targetPath = pg.trPath.replace("/tr", `/${locale}`);
+        // 16E: her iterasyonda hedef locale'i pref olarak tohumla — böylece
+        // AutoLocaleRedirect hiç devreye girmez, test her dilin KENDİ sayfasını
+        // (bir öncekine bounce olmadan) doğrular.
+        await pw.addInitScript((loc) => {
+          try {
+            localStorage.setItem("mb_locale_pref", loc);
+          } catch {
+            /* ignore */
+          }
+        }, locale);
         const response = await pw.goto(targetPath, { waitUntil: "domcontentloaded" });
         expect(
           response?.status() ?? 200,
@@ -166,6 +189,16 @@ test.describe("Dil değiştirici — URL doğrulama + B2 negatif kanıt", () => 
   // olduğu için 'main' üzerinden kullandık; negatif test body ile yapılır
   // çünkü Next.js 404'te main elementi olmayabilir.)
   test("B2 — gerçek 404 (/de/en) assertion doğru yakalar", async ({ page }) => {
+    // 16E: "de" segmenti geçerli bir locale olduğundan [locale]/layout.tsx render
+    // olur ve AutoLocaleRedirect mount edilir — pref="de" tohumlayıp saf 404
+    // davranışını (bounce'suz) doğruluyoruz.
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem("mb_locale_pref", "de");
+      } catch {
+        /* ignore */
+      }
+    });
     await page.goto("/de/en", { waitUntil: "domcontentloaded" });
     // K-15 fix: Next.js 404 sayfası "could not be found" içerir (case-insensitive)
     await expect(page.locator("body")).toContainText(/could not be found/i);

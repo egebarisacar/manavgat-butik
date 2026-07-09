@@ -7,6 +7,7 @@ import { useSearchParams, useParams } from "next/navigation";
 import { Menu, X, Search, ShoppingBag, ChevronDown } from "lucide-react";
 import { routing } from "@/i18n/routing";
 import { tContent } from "@/lib/i18n-content";
+import { LOCALE_PREF_KEY } from "@/lib/geo-locale";
 
 type Locale = (typeof routing.locales)[number];
 // Typed pathnames defined in routing config — getPathname translates them per locale.
@@ -55,7 +56,7 @@ export function Header({ locale, shopierUrl, categories = [] }: HeaderProps) {
   const switchLocale = (l: Locale) => {
     // Kullanıcı tercihi localStorage'a kaydet → geo-IP'yi ez (86.1/#1)
     try {
-      localStorage.setItem("mb_locale_pref", l);
+      localStorage.setItem(LOCALE_PREF_KEY, l);
     } catch {
       /* ignore */
     }

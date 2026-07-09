@@ -6,12 +6,28 @@
  *
  * TEST_TARGET=preview  → tüm testler + preview-only blok
  * TEST_TARGET=real     → preview-only blok atlanır
+ *
+ * FAZ 16 (16E) NOTU: AutoLocaleRedirect varsayılan en-US Playwright context'inde
+ * /tr'yi /en'e atar; /tr hedefleyen testler goto ÖNCESİ localStorage.mb_locale_pref
+ * tohumlar (pref bekçisi navigator'dan önceliklidir, yönlendirmeyi engeller).
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+// 16E: pref tohumlama — AutoLocaleRedirect'in /tr'yi ezmesini engeller.
+async function seedLocalePref(page: Page, locale: string) {
+  await page.addInitScript((l) => {
+    try {
+      localStorage.setItem("mb_locale_pref", l);
+    } catch {
+      /* ignore */
+    }
+  }, locale);
+}
 
 test.describe("Smoke — Ana sayfa", () => {
   test("/tr yüklenir, H1 var, 4xx yok", async ({ page }) => {
+    await seedLocalePref(page, "tr");
     const res = await page.goto("/tr", { waitUntil: "domcontentloaded" });
     expect(res?.status() ?? 200).toBeLessThan(400);
 
@@ -29,6 +45,7 @@ test.describe("Smoke — Ana sayfa", () => {
 
 test.describe("Smoke — Koleksiyon", () => {
   test("/tr ana sayfa (koleksiyon) yüklenir", async ({ page }) => {
+    await seedLocalePref(page, "tr");
     const res = await page.goto("/tr", { waitUntil: "domcontentloaded" });
     expect(res?.status() ?? 200).toBeLessThan(400);
   });
@@ -36,6 +53,7 @@ test.describe("Smoke — Koleksiyon", () => {
 
 test.describe("Smoke — Hero görsel (B14)", () => {
   test("Ana sayfada en az bir img etiketi görünür", async ({ page }) => {
+    await seedLocalePref(page, "tr");
     await page.goto("/tr", { waitUntil: "networkidle" });
     const imgs = page.locator("img");
     const count = await imgs.count();

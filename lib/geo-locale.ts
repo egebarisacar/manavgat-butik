@@ -36,7 +36,12 @@ const COUNTRY_LOCALE: Record<string, string> = {
   JM: "en",
 };
 
-const SUPPORTED_LOCALES = new Set(["tr", "en", "de", "ru", "uk"]);
+export const SUPPORTED_LOCALES = new Set(["tr", "en", "de", "ru", "uk"]);
+
+// Faz 16 (16A): switcher'ın kaydettiği açık tercih anahtarı — Header.switchLocale
+// ile AutoLocaleRedirect/app/page.tsx arasında paylaşılır. Export edilmiş: Header.tsx
+// bu sabiti import eder, ayrı bir string literal yazmaz (senkron kayması riski yok).
+export const LOCALE_PREF_KEY = "mb_locale_pref";
 
 export function resolveLocaleFromCountry(countryCode: string): string {
   const locale = COUNTRY_LOCALE[countryCode.toUpperCase()];
@@ -44,17 +49,25 @@ export function resolveLocaleFromCountry(countryCode: string): string {
   return DEFAULT_GEO_LOCALE;
 }
 
-export function localeFromNavigator(): string {
-  if (typeof navigator === "undefined") return DEFAULT_GEO_LOCALE;
-  const lang = navigator.language ?? "";
-  const primary = lang.split("-")[0]?.toLowerCase() ?? "";
-  // navigator.language "de-AT" gibi değerler verebilir → primary "de"
-  const countryFromLang: Record<string, string> = {
-    tr: "tr",
-    de: "de",
-    ru: "ru",
-    uk: "uk",
-    en: "en",
-  };
-  return countryFromLang[primary] ?? DEFAULT_GEO_LOCALE;
+// Faz 16 (16A): navigator.languages listesinde sırayla ilk DESTEKLENEN primary
+// dili döndürür (ör. ["de-AT","en-US"] → "de"); hiçbiri desteklenmiyorsa null
+// (karar çağıran tarafın: mevcut sayfada kal).
+export function localeFromLanguages(langs: readonly string[]): string | null {
+  for (const lang of langs) {
+    const primary = lang?.split("-")[0]?.toLowerCase() ?? "";
+    if (SUPPORTED_LOCALES.has(primary)) return primary;
+  }
+  return null;
+}
+
+// Faz 16 (16A): localStorage'daki switcher tercihini okur; allow-list dışı
+// değer veya erişim hatasında null (geo-locale zincirinde en yüksek öncelik).
+export function readStoredLocalePref(): string | null {
+  try {
+    const pref = localStorage.getItem(LOCALE_PREF_KEY);
+    if (pref && SUPPORTED_LOCALES.has(pref)) return pref;
+  } catch {
+    /* erişim hatası (gizlilik modu vb.) → yok say */
+  }
+  return null;
 }

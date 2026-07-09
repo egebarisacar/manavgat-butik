@@ -2,6 +2,64 @@
 
 ---
 
+## Faz 16 sonrası temizlik — LOCALE_PREF_KEY merkezileştirme + ölü kod (2026-07-09, aynı build oturumu, kullanıcı yetkisiyle)
+
+16F gözden geçirmesinin ertelediği iki bulgu, kullanıcı onayıyla (`"Bu sorunları düzeltebilirsin, yetki veriyorum"`) aynı oturumda çözüldü:
+
+1. **`lib/geo-locale.ts`:** `LOCALE_PREF_KEY` sabiti `export` edildi (önceden private).
+2. **`components/store/Header.tsx`:** `@/lib/geo-locale`'den `LOCALE_PREF_KEY` import edilip satır 58'deki `"mb_locale_pref"` string literal'i bu sabitle değiştirildi — switcher'ın yazdığı anahtar artık `readStoredLocalePref()`'in okuduğu anahtarla TEK KAYNAKTAN gelir (önceki risk: biri değişip diğeri unutulursa switcher-saygısı sessizce kırılır).
+3. **`lib/geo-locale.ts`:** kullanılmayan `localeFromNavigator` fonksiyonu (+ iç `countryFromLang` map'i) silindi — grep ile repo genelinde (app/components/lib/tests) sıfır çağıran olduğu doğrulandıktan sonra. Faz 16 (16B) bu işlevi zaten `localeFromLanguages`'a devretmişti.
+
+**KANIT:** `npx tsc --noEmit`/`npx eslint .`/`npx prettier --check .` sıfır (her adımdan sonra) · `sh CHECK_RULES.sh` temiz · `sh TEST_P.sh` **19/19 yeşil** (regresyon yok) · `STATIC_EXPORT=1 npm run build` EXIT 0 → **out/ 53 HTML**. Ek olarak **gerçek tarayıcıda manuel doğrulama** (`/verify` skill, YENİ `.claude/launch.json` ile `npm run dev` port 3000, canlı Supabase): (a) dil düğmesinden TR seçildi → `localStorage.mb_locale_pref="tr"` doğru yazıldı, sayfa tam Türkçe render oldu; (b) sayfa yenilendi → `/tr`'de kaldı (switcher-saygısı, bounce yok); (c) storage temizlenip doğrudan `/tr`'ye gidildi (ilk-ziyaretçi simülasyonu, navigator İngilizce) → otomatik `/en`'e yönlendi, `sessionStorage.mb_auto_redirected="1"` set oldu (navigator-tabanlı yol/`localeFromLanguages` sorunsuz — ölü kod silme regresyon yaratmadı); (d) tekrar yenileme → `/en`'de sabit kaldı (döngü yok); (e) konsol hatası sıfır. **SONUÇ: hiçbir davranış değişmedi, bug yok.**
+
+`task_f7ebe2f3` (bu bulguyu flag'leyen arka plan görevi) artık gereksiz — dismiss edildi.
+
+YENİ `.claude/launch.json` eklendi (vitrin dev sunucusu için Preview-tool launch config'i, port 3000, conda PATH inline) — gelecekteki UI doğrulamaları için kalıcı altyapı; proje/veri/davranış değişikliği DEĞİL.
+
+---
+
+## Faz 16 (16A-16F) İNŞA EDİLDİ — Vitrin otomatik dil yönlendirmesi (2026-07-09, build oturumu)
+
+Builder, planlanan Bölüm 97 spec'ini 16A→16B→16C→16D→16E→16F sırasıyla, kesintisiz uyguladı. YALNIZ vitrin repo'su (`Shop_Webpage`) değişti; Studio/DB/migration/Edge Function/mesaj sözlüklerine DOKUNULMADI. Yeni bağımlılık/sır/env/mesaj anahtarı YOK.
+
+**16A — `lib/geo-locale.ts`:** `SUPPORTED_LOCALES` export edildi; `localeFromLanguages(langs)` (navigator.languages listesinde ilk desteklenen primary, yoksa `null`) + `readStoredLocalePref()` (`mb_locale_pref` oku + allow-list + try/catch) eklendi. `resolveLocaleFromCountry`/`DEFAULT_GEO_LOCALE` değişmedi.
+
+**16B — `app/page.tsx` (tamamen yeniden yazıldı):** sıralama `readStoredLocalePref() → localeFromLanguages(navigator.languages) → ipwho.is (YEDEK, 1.5sn) → en`; `useRouter`/`next/navigation` importu kaldırıldı; yönlendirme `window.location.replace(basePath + "/" + locale)` — sonda slash YOK (eski `/${locale}/` deseni GH Pages'te 404 üretiyordu), basePath `||` ile elle eklendi.
+
+**16C — YENİ `components/store/AutoLocaleRedirect.tsx`:** `"use client"`, `null` render, prop `currentLocale`. `sessionStorage.mb_auto_redirected` tek-atım bekçisi → `readStoredLocalePref() ?? localeFromLanguages(...)` → hedef yoksa/mevcutla aynıysa dur → ham `window.location.pathname`'den basePath çıkar, ilk (locale) segmentini hedefle değiştir, `window.location.search` korunarak `window.location.replace`. Tüm storage erişimi try/catch.
+
+**16D — `app/[locale]/layout.tsx`:** `NextIntlClientProvider` içinde, `themeCSS` style'ından önce `<AutoLocaleRedirect currentLocale={locale} />` monte edildi.
+
+**16E — Testler:** otomatik yönlendirme, varsayılan `en-US` Playwright context'inde `/tr` hedefleyen TÜM mevcut testleri kırdı (beklenen — spec böyle öngörmüştü). Düzeltme: `lang-switch.spec.ts` ilk describe bloğuna + `product-detail.spec.ts` dosya geneline `test.use({ locale: "tr-TR" })`; `lang-switch.spec.ts`'in tüm-diller döngüsüne ve B2 (`/de/en`) testine, `smoke.spec.ts`'in üç `/tr` testine goto-öncesi `addInitScript` ile `mb_locale_pref` tohumlama eklendi. YENİ `tests/auto-locale.spec.ts` (3 test): de-context `/tr`→tek-hop `/de` (döngü yok); `mb_locale_pref=tr` tohumlu (de-context) → `/tr`'de kal (switcher-saygısı); `fr-FR` context (desteklenmeyen dil) → `/tr`'de kal. **Yan bulgu:** `lang-switch.spec.ts` B4 testi ("tr→en sonrası layout EN olmalı") ilk `TEST_P.sh` koşusunda `TimeoutError` ile kırmızı yandı — dosyanın kendi `openLangMenuAndPick` (`toPass` retry) helper'ını KULLANMIYORDU, elle `click`+`waitForSelector` yapıyordu (dosyanın üst kısmında belgelenen K-11 hidrasyon-yarışı sınıfı). Dosyadaki diğer testlerle tutarlı olarak `openLangMenuAndPick`'e taşındı; ikinci koşuda yeşil.
+
+**16F — Doğrulama + yüksek-riskli gözden geçirme:** `tsc`/`eslint`/`prettier` sıfır (her adımdan sonra tekrar tekrar) · `sh TEST_P.sh` **19/19 yeşil** (CHECK_RULES dahil) · `STATIC_EXPORT=1 npm run build` EXIT 0 → **out/ 53 HTML** (regresyon yok) · `grep -rn "AutoLocaleRedirect" app` → `layout.tsx` import+montaj eşleşti · `app/page.tsx`'te sonda-slash'lı yönlendirme deseni KALMADI (gözle + grep). Bağımsız subagent turu 4 değişmezi de **CONFIRMED** buldu (döngü imkânsızlığı, basePath elle+slash'sız, switcher-saygısı, storage try/catch) — gerçek bug YOK. İki ek gözlem KAPSAM KİLİDİ nedeniyle bu oturumda uygulanmadı: (a) `lib/geo-locale.ts`'teki eski `localeFromNavigator` artık çağrılmıyor (16B onun yerine `localeFromLanguages` kullanıyor) — spec 16A yalnız `resolveLocaleFromCountry`+`DEFAULT_GEO_LOCALE`'in kalacağını belirtmişti, silme İSTENMEMİŞTİ → dokunulmadı; (b) `"mb_locale_pref"` anahtarı `components/store/Header.tsx:58`'de ayrı bir string literal (geo-locale.ts'teki `LOCALE_PREF_KEY` ile senkron ama paylaşılmıyor) — Header.tsx Bölüm 97'nin dokunacağı dosyalar arasında değildi → oturumda değiştirilmedi, ileride sessiz senkron bozulması riskine karşı ayrı görev (`task_f7ebe2f3`) olarak işaretlendi.
+
+**AÇIK (16K, kullanıcı yetkisi + canlı kanıt gerektirir):** commit+push → Pages redeploy (Actions "Deploy to GitHub Pages" yeşili) → `sh SMOKE_PROD.sh` + canlı davranış: Alman tarayıcısı `.../tr`→`/de`; TR tarayıcı `/tr`'de kalır; switcher ile TR seçip başka-dil linkine gidince TR sabit (bounce yok); kök `.../` slash'sız 200. DÜRÜSTLÜK: bu oturum yalnız kod+yerel test kanıtı sağladı; canlı yönlendirme kanıtı olmadan 16K kutusu işaretlenmedi.
+
+---
+
+## Faz 16 PLANLANDI — Vitrin otomatik dil yönlendirmesi + kök yönlendirme düzeltmesi (2026-07-09, planlama oturumu)
+
+**Tetikleyici:** Kullanıcının Almanya'daki arkadaşı siteyi doğrudan Türkçe açtı; kullanıcı "IP'ye göre dil değişmiyor mu?" diye sordu ve böyle bir sistem varsa/yoksa kurulmasını istedi.
+
+**İNCELEME (bu oturumda yapılan, kanıtlı):**
+
+- **Sistem VAR ama yalnız kökte:** `app/page.tsx` (kök `/` client sayfası) `localStorage.mb_locale_pref` → `ipwho.is` geo-IP → `navigator.language` → `en` akışını içeriyor (Faz 11). CANLIDA yüklü: `curl .../manavgat-butik/` 200 + chunk `39tkou3xg_mjo.js` içinde `ipwho.is`/`country_code`/`mb_locale_pref` GEÇİYOR. ANCAK bu akış yalnız çıplak kök `/`'de koşuyor; `app/[locale]/**` sayfalarında (`/tr`,`/de`…) dil algılama YOK.
+- **Arkadaş neden Türkçe gördü:** paylaşılan kanonik link `.../manavgat-butik/tr` (github-pages-live hafızası) — doğrudan /tr'ye düşüldüğünde algılama HİÇ koşmaz → Türkçe.
+- **GERÇEK HATA (canlı kanıt):** kök yönlendirme hedefi `router.replace(\`/${locale}/\`)`— sonda slash. GH Pages sonda-slash'ı 404'lüyor:`curl -o/dev/null -w%{http_code}`→`.../de`**200**,`.../de/`**404** (tr aynı). Çalışan`Header.switchLocale`slash'sız +`getPathname` ile doğru; kök sayfa elle slash ekleyip bozuyor.
+- **Sıralama ters:** geo-IP, `navigator.language`'dan önce (en doğru sinyal ikinci planda + her girişte harici çağrı).
+- **Kavram doğrulaması (kullanıcıya):** siteler çoğunlukla IP değil, tarayıcı dili (`Accept-Language`/`navigator.language`) kullanır; statik export = sunucu yok → IP ancak tarayıcıdan 3. taraf API (ipwho.is) ile okunur. Faz 15 Studio analitiğiydi, dille ilgisiz.
+
+**KARAR (kullanıcı, AskUserQuestion 2026-07-09):** "Otomatik yönlendirme" — tüm vitrin sayfalarında tarayıcı diline göre otomatik dil değişimi. "Öneri şeridi" (önerilen, SEO-güvenli) ve "yalnız kökü düzelt" seçenekleri reddedildi; SEO/FOUC ödünleşmeleri kabul edildi.
+
+**PLAN (yalnız .md — planlama oturumu):** PLAN Bölüm 97 (Faz 16: 16A `lib/geo-locale.ts` paylaşılan `localeFromLanguages`/`readStoredLocalePref` + `SUPPORTED_LOCALES` dışa aç; 16B `app/page.tsx` sıralama navigator-önce + sonda-slash düzeltme `window.location.replace` basePath-elle-slash'sız; 16C YENİ `components/store/AutoLocaleRedirect.tsx` client null-render pref→navigator + ham-pathname segment-swap + sessionStorage tek-atım, ipwho.is locale sayfasında YOK; 16D `[locale]/layout.tsx` montaj; 16E Playwright testleri — mevcut testler kırılır → tohumla/context + `tests/auto-locale.spec.ts` regresyon; 16F YÜKSEK-RİSKLİ diff gözden geçirme; Planlanmayanlar; Builder Başlatma Komutu) + Faz Takibi Faz 16 satırı + CONTEXT §8 madde 1.06 / §9 ACİL Faz 16 / başlık tarihi.
+
+**TASARIM GEREKÇELERİ (Builder'a kritik):** (1) `mb_locale_pref` en yüksek öncelik → switcher seçimini EZMEZ (aksi halde TR seçen Alman-tarayıcılı kullanıcı /de'ye bounce olur — döngü/UX felaketi); (2) döngü guard = `hedef!==mevcut` + `sessionStorage` tek-atım (segment-swap yanlışsa döngü riski, testle kanıtlanır); (3) `window.location` basePath'i OTOMATİK EKLEMEZ → elle `NEXT_PUBLIC_BASE_PATH || ""` (SKILL "basePath iki yüzlü" tuzağı); (4) `usePathname()` dinamik rotada şablon döndürür → ham `window.location.pathname` kullan; (5) locale sayfalarında ipwho.is ÇAĞRILMAZ (ücretsiz kota + gecikme + gizlilik) — navigator zaten daha güvenilir dil sinyali; (6) statik export uyumu (client null-render).
+
+**BU OTURUM KOD YAZMADI** (planlama oturumu — yalnız .md). İnşa BUILDER (Sonnet) Bölüm 97 Başlatma Komutuyla; canlı yönlendirme kanıtı 16K kullanıcı adımı (push+redeploy sonrası cihaz doğrulaması). DÜRÜSTLÜK: 16 kutuları yalnız Builder tarafından, kanıtla işaretlenir.
+
+---
+
 ## Faz 15 (15A-15H) İNŞA EDİLDİ — Studio Site Analizi yerelleştirme + PWA "Güncelleme Var" + tam Türkçe (2026-07-08, build oturumu)
 
 Builder Faz 15'i (Bölüm 96) 15A→15B→15C→15D→15E→15F→15G→15H sırasıyla, KESİNTİSİZ (oturum ayrılığı gerekmedi) uyguladı. YALNIZ `Butik_Studio` repo'su değişti; vitrin kodu/DB/migration/Edge Function/olay adlarına (`satin-al-tiklama-{slug}`/`whatsapp-urun-{slug}`) DOKUNULMADI. Yeni bağımlılık/sır YOK.
